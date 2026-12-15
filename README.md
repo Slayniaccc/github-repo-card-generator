@@ -48,20 +48,28 @@ The app uses the unauthenticated GitHub API, which allows up to 60 requests per 
 
 ```text
 src/
-  App.tsx          React UI and application state
-  index.css        Tailwind setup, theme tokens, and shared component styles
-  main.tsx         React entry point
-  types.ts         GitHub API and application types
+  App.tsx
+  main.tsx
+  index.css
+  types.ts
+  components/
+    ErrorMessage.tsx
+    Stat.tsx
+  features/
+    activity/
+    comparison/
+    profile/
+    repositories/
   lib/
-    export.ts      JSON, PNG, and share helpers
-    format.ts      Formatting and repository analysis
-    github.ts      GitHub API requests and response cache
+    export.ts
+    format.ts
+    github.ts
 public/
-  manifest.json    PWA metadata
-  sw.js            Offline app shell cache
+  manifest.json
+  sw.js
 ```
 
-Tunable API and display settings live in `src/lib/github.ts`. Theme colors and shared Tailwind component classes are defined in `src/index.css`.
+`src/App.tsx` coordinates application state. Feature components are grouped by profile, comparison, activity, and repository workflows. GitHub requests and shared utilities live in `src/lib/`; theme tokens and shared Tailwind component styles are in `src/index.css`.
 
 ## Contributing
 
