@@ -2,7 +2,7 @@
   "name": "GitHub Repo Card Generator",
   "short_name": "Repo Cards",
   "description": "Look up any GitHub profile to view followers, repositories, language stats, and a downloadable summary card.",
-  "start_url": "./index.html",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0d1117",
