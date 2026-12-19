@@ -13,14 +13,7 @@ interface ComparisonFormProps {
   profiles: [ComparisonBundle, ComparisonBundle] | null;
 }
 
-export function ComparisonForm({
-  names,
-  onNamesChange,
-  onSubmit,
-  error,
-  loading,
-  profiles,
-}: ComparisonFormProps) {
+export function ComparisonForm({ names, onNamesChange, onSubmit, error, loading, profiles }: ComparisonFormProps) {
   return (
     <section className="mb-6" aria-label="Compare profiles">
       <form className="flex flex-wrap items-center justify-center gap-3" onSubmit={onSubmit}>
@@ -33,7 +26,9 @@ export function ComparisonForm({
               className="min-w-44 flex-1 rounded-full border-2 border-line bg-surface px-4 transition focus-within:border-accent sm:max-w-xs"
               key={inputId}
             >
-              <label className="sr-only" htmlFor={inputId}>{label}</label>
+              <label className="sr-only" htmlFor={inputId}>
+                {label}
+              </label>
               <input
                 autoComplete="username"
                 className="w-full bg-transparent py-3 text-sm text-app outline-none placeholder:text-muted"
@@ -55,7 +50,11 @@ export function ComparisonForm({
         </button>
       </form>
 
-      {error && <div className="mt-4"><ErrorMessage>{error}</ErrorMessage></div>}
+      {error && (
+        <div className="mt-4">
+          <ErrorMessage>{error}</ErrorMessage>
+        </div>
+      )}
       {loading && <div className="mt-4 text-center text-sm text-muted">Loading comparison...</div>}
       {profiles && <ProfileComparison profiles={profiles} />}
     </section>

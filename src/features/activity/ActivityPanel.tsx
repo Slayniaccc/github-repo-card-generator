@@ -1,7 +1,4 @@
-import {
-  GitBranch,
-  Star,
-} from '@phosphor-icons/react';
+import { GitBranch, Star } from '@phosphor-icons/react';
 import type { ReactNode } from 'react';
 import { formatDate } from '../../lib/format';
 import type { GitHubEvent } from '../../types';
@@ -37,11 +34,13 @@ function describeEvent(event: GitHubEvent): EventDescription {
     MemberEvent: 'Added a collaborator to',
     GollumEvent: 'Updated the wiki for',
   };
-  const verb = descriptions[event.type]
-    ?? event.type.replace(/Event$/, '').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase();
-  const icon = event.type === 'WatchEvent'
-    ? <Star size={16} weight="fill" />
-    : <GitBranch size={16} />;
+  const verb =
+    descriptions[event.type] ??
+    event.type
+      .replace(/Event$/, '')
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .toLowerCase();
+  const icon = event.type === 'WatchEvent' ? <Star size={16} weight="fill" /> : <GitBranch size={16} />;
 
   return { icon, verb };
 }
@@ -70,9 +69,7 @@ function ActivityItem({ event }: { event: GitHubEvent }) {
           </>
         )}
       </p>
-      <time className="shrink-0 pt-1 text-xs text-muted">
-        {formatDate(event.created_at)}
-      </time>
+      <time className="shrink-0 pt-1 text-xs text-muted">{formatDate(event.created_at)}</time>
     </li>
   );
 }
@@ -83,11 +80,16 @@ export function ActivityPanel({ events, error, loading }: ActivityPanelProps) {
       <h2 className="mb-4 text-xl font-semibold text-heading">Recent Activity</h2>
       {loading && <p className="text-sm text-muted">Loading recent activity...</p>}
       {error && <ErrorMessage>{error}</ErrorMessage>}
-      {events && (
-        events.length > 0
-          ? <ul>{events.map((event) => <ActivityItem event={event} key={event.id} />)}</ul>
-          : <p className="text-sm text-muted">No recent public activity.</p>
-      )}
+      {events &&
+        (events.length > 0 ? (
+          <ul>
+            {events.map((event) => (
+              <ActivityItem event={event} key={event.id} />
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted">No recent public activity.</p>
+        ))}
     </section>
   );
 }

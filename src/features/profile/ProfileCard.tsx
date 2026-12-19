@@ -22,20 +22,11 @@ interface ProfileCardProps {
   onShare: () => void;
 }
 
-export function ProfileCard({
-  profile,
-  onActivity,
-  onDownloadCard,
-  onExport,
-  onShare,
-}: ProfileCardProps) {
+export function ProfileCard({ profile, onActivity, onDownloadCard, onExport, onShare }: ProfileCardProps) {
   const { user } = profile;
 
   return (
-    <section
-      className="card mb-6 p-6 text-center sm:p-8"
-      aria-label={`${user.login} GitHub profile`}
-    >
+    <section className="card mb-6 p-6 text-center sm:p-8" aria-label={`${user.login} GitHub profile`}>
       <img
         className="mx-auto mb-5 size-32 rounded-full border-4 border-accent shadow-lg transition-transform hover:scale-105"
         src={user.avatar_url}
@@ -44,9 +35,7 @@ export function ProfileCard({
       />
       <h2 className="text-3xl font-semibold text-heading">{user.name || user.login}</h2>
       <p className="mt-1 text-muted">@{user.login}</p>
-      <p className="mx-auto mt-4 max-w-2xl text-pretty text-app">
-        {user.bio || 'No bio available'}
-      </p>
+      <p className="mx-auto mt-4 max-w-2xl text-pretty text-app">{user.bio || 'No bio available'}</p>
 
       <div className="my-6 flex flex-wrap justify-center gap-3">
         <Stat icon={<Users size={17} />} value={formatNumber(user.followers)} label="followers" />
@@ -57,12 +46,7 @@ export function ProfileCard({
       </div>
 
       <div className="flex flex-wrap justify-center gap-2.5">
-        <a
-          className="button button-primary"
-          href={user.html_url}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
+        <a className="button button-primary" href={user.html_url} target="_blank" rel="noopener noreferrer">
           <GithubLogo size={18} /> View GitHub Profile
         </a>
         <button className="button button-secondary" onClick={onExport} type="button">

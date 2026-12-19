@@ -13,11 +13,7 @@ export function ErrorMessage({ children, onRetry }: ErrorMessageProps) {
     >
       <span>{children}</span>
       {onRetry && (
-        <button
-          className="button button-secondary border-red-500/30"
-          onClick={onRetry}
-          type="button"
-        >
+        <button className="button button-secondary border-red-500/30" onClick={onRetry} type="button">
           Retry
         </button>
       )}
