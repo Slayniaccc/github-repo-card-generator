@@ -1,12 +1,5 @@
-import {
-  ArrowSquareOut,
-  Book,
-  CaretDown,
-  Clock,
-  GitBranch,
-  Star,
-} from '@phosphor-icons/react';
-import { useEffect, useMemo, useState } from 'react';
+import { ArrowSquareOut, Book, CaretDown, Clock, GitBranch, Star } from '@phosphor-icons/react';
+import { useMemo, useState } from 'react';
 import { CONFIG, LANGUAGE_COLORS } from '../../lib/github';
 import { formatDate, formatNumber } from '../../lib/format';
 import type { GitHubRepo, RepoSort } from '../../types';
@@ -19,11 +12,13 @@ export function RepositoryList({ repos }: RepositoryListProps) {
   const [language, setLanguage] = useState('all');
   const [sort, setSort] = useState<RepoSort>('stars');
   const [displayCount, setDisplayCount] = useState<number>(CONFIG.maxRepos);
+  const [previousRepos, setPreviousRepos] = useState(repos);
 
-  useEffect(() => {
+  if (repos !== previousRepos) {
+    setPreviousRepos(repos);
     setLanguage('all');
     setDisplayCount(CONFIG.maxRepos);
-  }, [repos]);
+  }
 
   const languages = useMemo(
     () => [...new Set(repos.map((repo) => repo.language).filter((value): value is string => Boolean(value)))].sort(),
@@ -51,7 +46,9 @@ export function RepositoryList({ repos }: RepositoryListProps) {
         </h2>
         {languages.length > 0 && (
           <div className="flex flex-wrap gap-2">
-            <label className="sr-only" htmlFor="languageFilter">Filter by language</label>
+            <label className="sr-only" htmlFor="languageFilter">
+              Filter by language
+            </label>
             <div className="relative">
               <select
                 className="select-control appearance-none pr-9"
@@ -63,12 +60,21 @@ export function RepositoryList({ repos }: RepositoryListProps) {
                 value={language}
               >
                 <option value="all">All languages</option>
-                {languages.map((item) => <option key={item} value={item}>{item}</option>)}
+                {languages.map((item) => (
+                  <option key={item} value={item}>
+                    {item}
+                  </option>
+                ))}
               </select>
-              <CaretDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" size={14} />
+              <CaretDown
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+                size={14}
+              />
             </div>
 
-            <label className="sr-only" htmlFor="repoSort">Sort repositories</label>
+            <label className="sr-only" htmlFor="repoSort">
+              Sort repositories
+            </label>
             <div className="relative">
               <select
                 className="select-control appearance-none pr-9"
@@ -83,7 +89,10 @@ export function RepositoryList({ repos }: RepositoryListProps) {
                 <option value="forks">Most forks</option>
                 <option value="updated">Recently updated</option>
               </select>
-              <CaretDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" size={14} />
+              <CaretDown
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+                size={14}
+              />
             </div>
           </div>
         )}
@@ -97,7 +106,7 @@ export function RepositoryList({ repos }: RepositoryListProps) {
         <div className="grid gap-4 sm:grid-cols-2">
           {visibleRepos.map((repo) => {
             const color = repo.language
-              ? LANGUAGE_COLORS[repo.language] ?? LANGUAGE_COLORS.default
+              ? (LANGUAGE_COLORS[repo.language] ?? LANGUAGE_COLORS.default)
               : LANGUAGE_COLORS.default;
             return (
               <article
@@ -158,8 +167,8 @@ export function RepositoryList({ repos }: RepositoryListProps) {
             onClick={() => setDisplayCount((count) => count + CONFIG.maxRepos)}
             type="button"
           >
-            Show {Math.min(CONFIG.maxRepos, filteredRepos.length - displayCount)} more
-            {' '}({filteredRepos.length - displayCount} left)
+            Show {Math.min(CONFIG.maxRepos, filteredRepos.length - displayCount)} more (
+            {filteredRepos.length - displayCount} left)
           </button>
         </div>
       )}

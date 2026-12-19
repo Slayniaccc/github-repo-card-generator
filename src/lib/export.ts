@@ -150,10 +150,7 @@ export async function shareProfile(username: string): Promise<'shared' | 'copied
   return 'copied';
 }
 
-export function compareBundles(
-  a: ComparisonBundle,
-  b: ComparisonBundle,
-): Array<[string, number, number]> {
+export function compareBundles(a: ComparisonBundle, b: ComparisonBundle): Array<[string, number, number]> {
   return [
     ['Followers', a.user.followers, b.user.followers],
     ['Public repos', a.user.public_repos, b.user.public_repos],

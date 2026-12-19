@@ -1,12 +1,4 @@
-import {
-  ArrowRight,
-  ArrowsLeftRight,
-  GithubLogo,
-  MagnifyingGlass,
-  Moon,
-  SpinnerGap,
-  Sun,
-} from '@phosphor-icons/react';
+import { ArrowRight, ArrowsLeftRight, GithubLogo, MagnifyingGlass, Moon, SpinnerGap, Sun } from '@phosphor-icons/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ErrorMessage } from './components/ErrorMessage';
@@ -59,7 +51,7 @@ function App() {
   const [username, setUsername] = useState('');
   const [profile, setProfile] = useState<ProfileBundle | null>(null);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<{ message: string; retry?: () => void } | null>(null);
+  const [error, setError] = useState<{ message: string; retryUsername?: string } | null>(null);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [recentSearches, setRecentSearches] = useState(readRecentSearches);
   const [theme, setTheme] = useState<Theme>(preferredTheme);
@@ -76,62 +68,65 @@ function App() {
   const activityController = useRef<AbortController | null>(null);
   const searchInput = useRef<HTMLInputElement>(null);
 
-  const showError = useCallback((message: string, retry?: () => void) => {
-    setError({ message, retry });
+  const showError = useCallback((message: string, retryUsername?: string) => {
+    setError({ message, retryUsername });
   }, []);
 
-  const searchProfile = useCallback(async (value: string) => {
-    const normalized = value.trim();
-    if (!normalized) {
-      showError('Please enter a GitHub username.');
-      return;
-    }
-    if (!GITHUB_USERNAME_PATTERN.test(normalized)) {
-      showError("That username isn't valid. Use letters, numbers, and single hyphens, with no hyphen at either end.");
-      return;
-    }
-
-    searchController.current?.abort();
-    activityController.current?.abort();
-    const controller = new AbortController();
-    searchController.current = controller;
-    setUsername(normalized);
-    setProfile(null);
-    setActivity(null);
-    setActivityVisible(false);
-    setError(null);
-    setLoading(true);
-
-    try {
-      const data = await fetchProfileBundle(normalized, controller.signal);
-      if (searchController.current !== controller) return;
-
-      setProfile(data);
-      const url = new URL(window.location.href);
-      url.searchParams.set('user', data.user.login);
-      window.history.replaceState(null, '', url);
-
-      const recent = readRecentSearches()
-        .filter((item) => item.toLowerCase() !== data.user.login.toLowerCase());
-      const nextRecent = [data.user.login, ...recent].slice(0, 5);
-      try {
-        localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(nextRecent));
-      } catch (reason) {
-        console.error('Could not save recent searches:', reason);
+  const searchProfile = useCallback(
+    async (value: string) => {
+      const normalized = value.trim();
+      if (!normalized) {
+        showError('Please enter a GitHub username.');
+        return;
       }
-      setRecentSearches(nextRecent);
-    } catch (reason) {
-      if (reason instanceof Error && reason.name === 'AbortError') return;
-      const message = reason instanceof Error ? reason.message : 'Failed to load GitHub profile.';
-      showError(message, () => void searchProfile(normalized));
-    } finally {
-      if (searchController.current === controller) setLoading(false);
-    }
-  }, [showError]);
+      if (!GITHUB_USERNAME_PATTERN.test(normalized)) {
+        showError("That username isn't valid. Use letters, numbers, and single hyphens, with no hyphen at either end.");
+        return;
+      }
+
+      searchController.current?.abort();
+      activityController.current?.abort();
+      const controller = new AbortController();
+      searchController.current = controller;
+      setUsername(normalized);
+      setProfile(null);
+      setActivity(null);
+      setActivityVisible(false);
+      setError(null);
+      setLoading(true);
+
+      try {
+        const data = await fetchProfileBundle(normalized, controller.signal);
+        if (searchController.current !== controller) return;
+
+        setProfile(data);
+        const url = new URL(window.location.href);
+        url.searchParams.set('user', data.user.login);
+        window.history.replaceState(null, '', url);
+
+        const recent = readRecentSearches().filter((item) => item.toLowerCase() !== data.user.login.toLowerCase());
+        const nextRecent = [data.user.login, ...recent].slice(0, 5);
+        try {
+          localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(nextRecent));
+        } catch (reason) {
+          console.error('Could not save recent searches:', reason);
+        }
+        setRecentSearches(nextRecent);
+      } catch (reason) {
+        if (reason instanceof Error && reason.name === 'AbortError') return;
+        const message = reason instanceof Error ? reason.message : 'Failed to load GitHub profile.';
+        showError(message, normalized);
+      } finally {
+        if (searchController.current === controller) setLoading(false);
+      }
+    },
+    [showError],
+  );
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    document.querySelector('meta[name="theme-color"]')
+    document
+      .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', theme === 'light' ? '#f6f8fa' : '#0d1117');
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
@@ -143,6 +138,7 @@ function App() {
   useEffect(() => {
     const deepLinkUsername = new URLSearchParams(window.location.search).get('user');
     if (deepLinkUsername && GITHUB_USERNAME_PATTERN.test(deepLinkUsername)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- a ?user= deep link starts its search on mount
       void searchProfile(deepLinkUsername);
     }
   }, [searchProfile]);
@@ -165,6 +161,7 @@ function App() {
 
   useEffect(() => {
     if (username.trim().length < 2) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- clears stale suggestions when the input gets too short
       setSuggestions([]);
       return;
     }
@@ -197,16 +194,19 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (!error || error.retry) return;
+    if (!error || error.retryUsername) return;
     const timer = window.setTimeout(() => setError(null), CONFIG.errorDisplayMs);
     return () => window.clearTimeout(timer);
   }, [error]);
 
-  useEffect(() => () => {
-    searchController.current?.abort();
-    compareController.current?.abort();
-    activityController.current?.abort();
-  }, []);
+  useEffect(
+    () => () => {
+      searchController.current?.abort();
+      compareController.current?.abort();
+      activityController.current?.abort();
+    },
+    [],
+  );
 
   function handleSearchSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -285,7 +285,9 @@ function App() {
       if (result === 'copied') window.alert('Profile URL copied to clipboard!');
     } catch (reason) {
       if (reason instanceof Error && reason.name === 'AbortError') return;
-      showError(reason instanceof Error ? `Could not share this profile: ${reason.message}` : 'Could not share this profile.');
+      showError(
+        reason instanceof Error ? `Could not share this profile: ${reason.message}` : 'Could not share this profile.',
+      );
     }
   }
 
@@ -297,6 +299,8 @@ function App() {
       showError(reason instanceof Error ? reason.message : 'Could not generate the profile card.');
     }
   }
+
+  const retryUsername = error?.retryUsername;
 
   return (
     <main id="main" className="mx-auto min-h-screen max-w-5xl px-4 py-8 sm:px-6 lg:py-12">
@@ -319,7 +323,9 @@ function App() {
       </header>
 
       <form className="mb-4" onSubmit={handleSearchSubmit}>
-        <label className="sr-only" htmlFor="username">GitHub username</label>
+        <label className="sr-only" htmlFor="username">
+          GitHub username
+        </label>
         <div className="flex items-center gap-2 rounded-full border-2 border-line bg-surface p-1.5 shadow-lg transition focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/20">
           <MagnifyingGlass className="ml-3 shrink-0 text-muted" size={20} aria-hidden="true" />
           <input
@@ -333,7 +339,9 @@ function App() {
             value={username}
           />
           <datalist id="usernameSuggestions">
-            {suggestions.map((suggestion) => <option key={suggestion} value={suggestion} />)}
+            {suggestions.map((suggestion) => (
+              <option key={suggestion} value={suggestion} />
+            ))}
           </datalist>
           <button className="button button-primary shrink-0" disabled={loading} type="submit">
             {loading ? <SpinnerGap className="animate-spin" size={18} /> : <ArrowRight size={18} />}
@@ -360,7 +368,9 @@ function App() {
 
       {error && (
         <div className="mb-5">
-          <ErrorMessage onRetry={error.retry}>{error.message}</ErrorMessage>
+          <ErrorMessage onRetry={retryUsername ? () => void searchProfile(retryUsername) : undefined}>
+            {error.message}
+          </ErrorMessage>
         </div>
       )}
 
@@ -410,11 +420,7 @@ function App() {
             onShare={() => void handleShare()}
           />
           {activityVisible && (
-            <ActivityPanel
-              events={activity?.events}
-              error={activity?.error}
-              loading={activity?.loading}
-            />
+            <ActivityPanel events={activity?.events} error={activity?.error} loading={activity?.loading} />
           )}
           <RepositoryAnalysis repos={profile.repos} />
           <RepositoryList repos={profile.repos} />
