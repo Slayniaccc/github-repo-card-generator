@@ -77,4 +77,4 @@ Issues and pull requests are welcome. For non-trivial changes, open an issue fir
 
 ## License
 
-No license file is included in this repository yet, so all rights are reserved by default. Add a license file if you want to permit reuse.
+Released under the [MIT License](LICENSE).
