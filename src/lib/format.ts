@@ -1,9 +1,9 @@
 import type { GitHubRepo, RepoAnalysis } from '../types';
 
+const compactNumber = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+
 export function formatNumber(value: number): string {
-  if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
-  if (value >= 1_000) return `${(value / 1_000).toFixed(1)}K`;
-  return value.toString();
+  return compactNumber.format(value);
 }
 
 export function formatDate(dateString: string): string {
