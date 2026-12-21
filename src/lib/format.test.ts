@@ -49,6 +49,7 @@ describe('analyzeRepos', () => {
     expect(analysis.totalForks).toBe(0);
     expect(analysis.languages).toEqual({});
     expect(analysis.mostPopular).toBeUndefined();
+    expect(analysis.repoCount).toBe(0);
   });
 
   it('sums stars and forks, counts languages and picks the most starred repo', () => {
@@ -64,6 +65,7 @@ describe('analyzeRepos', () => {
       totalForks: 15,
       languages: { TypeScript: 2, Go: 1 },
       mostPopular: popular,
+      repoCount: 4,
     });
   });
 });

@@ -13,6 +13,7 @@ A responsive GitHub profile viewer built with React, TypeScript, and Tailwind CS
 - Compare two profiles with a radar chart and shared language summary
 - Browse recent public activity, loaded only when requested
 - Filter and sort repositories, then reveal more results in batches
+- Leave forked and archived repositories out of stats and lists, with toggles to include them
 - Export profile data as JSON or download a PNG summary card
 - Share bookmarkable profile links and toggle a persisted light or dark theme
 - Cache API responses, cancel superseded searches, and report GitHub rate limits
@@ -90,6 +91,11 @@ public/
 ```
 
 `src/App.tsx` handles layout and wiring; application state lives in the hooks in `src/hooks/`. Tests sit next to the code they cover. Feature components are grouped by profile, comparison, activity, and repository workflows. GitHub requests and shared utilities live in `src/lib/`; theme tokens and shared Tailwind component styles are in `src/index.css`.
+
+## Project docs
+
+- [Implementation plan](docs/PLAN.md): the roadmap, phase by phase
+- [Agent setup](docs/AGENTS.md): how the Claude Code agents build each phase
 
 ## Contributing
 

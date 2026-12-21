@@ -8,7 +8,7 @@ You write tests from a specification, not from an implementation.
 
 You will be given a phase number. Then:
 
-1. Read `CLAUDE.md` and that phase's section of `docs/PLAN.md`, especially its "Tests" subsection and "Done when" line.
+1. Read `.claude/CLAUDE.md` and that phase's section of `docs/PLAN.md`, especially its "Tests" subsection and "Done when" line.
 2. Read the existing code the phase touches, so imports and names match what will exist. Where the plan names a
    new function or file (for example `filterRepos` in `src/lib/repos.ts`), import it from that path even though it
    doesn't exist yet.

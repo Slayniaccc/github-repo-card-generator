@@ -20,7 +20,7 @@ own context for coordination. Don't write feature code yourself except small fix
    For phases that change UI (1, 2, 3, 5, 6, 7), then use the `design-reviewer` subagent the same way: send its
    blockers and should-fixes to `implementer`, at most one round, and put the rest in the PR.
 6. **Verify.** Run `npm run lint`, `npm run format:check`, `npm test`, `npm run build` yourself. All must pass.
-7. **Commit and PR.** Commit in logical chunks, one per numbered subsection, following "Commit messages" in `CLAUDE.md`. Push
+7. **Commit and PR.** Commit in logical chunks, one per numbered subsection, following "Commit messages" in `.claude/CLAUDE.md`. Push
    the branch and open a PR with `gh pr create`. The PR body has: a summary, a checklist of the plan's steps,
    the reviewer's final verdict, and a "Needs a human" section with anything you couldn't do or check
    (repo settings, secrets, visual checks in a browser, Safari testing).

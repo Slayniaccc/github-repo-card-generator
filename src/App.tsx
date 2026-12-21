@@ -1,5 +1,5 @@
 import { ArrowsLeftRight } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ErrorMessage } from './components/ErrorMessage';
 import { Header } from './components/Header';
 import { ActivityPanel } from './features/activity/ActivityPanel';
@@ -13,19 +13,24 @@ import { RepositoryList } from './features/repositories/RepositoryList';
 import { useActivity } from './hooks/useActivity';
 import { useComparison } from './hooks/useComparison';
 import { useProfileSearch } from './hooks/useProfileSearch';
+import { useRepoFilter } from './hooks/useRepoFilter';
 import { useSuggestions } from './hooks/useSuggestions';
 import { useTheme } from './hooks/useTheme';
 import { downloadCard, exportData, shareProfile } from './lib/export';
 import { analyzeRepos } from './lib/format';
-import type { ProfileBundle } from './types';
+import { countHidden, filterRepos } from './lib/repos';
+import type { GitHubRepo, ProfileBundle } from './types';
 
 function App() {
   const { theme, toggleTheme } = useTheme();
   const { activity, visible: activityVisible, toggle: toggleActivity, reset: resetActivity } = useActivity();
   const { username, setUsername, profile, loading, error, showError, search, recent } = useProfileSearch(resetActivity);
   const suggestions = useSuggestions(username);
-  const comparison = useComparison();
+  const { filter, updateFilter } = useRepoFilter();
+  const comparison = useComparison(filter);
   const [showCompare, setShowCompare] = useState(false);
+  const visibleRepos = useMemo(() => (profile ? filterRepos(profile.repos, filter) : []), [profile, filter]);
+  const hiddenRepos = useMemo(() => countHidden(profile?.repos ?? [], filter), [profile, filter]);
 
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
@@ -55,9 +60,9 @@ function App() {
     }
   }
 
-  async function handleCardDownload({ user, repos }: ProfileBundle) {
+  async function handleCardDownload({ user }: ProfileBundle, repos: GitHubRepo[]) {
     try {
-      await downloadCard(user, analyzeRepos(repos));
+      await downloadCard(user, analyzeRepos(repos), { includesForks: filter.includeForks });
     } catch (reason) {
       showError(reason instanceof Error ? reason.message : 'Could not generate the profile card.');
     }
@@ -123,15 +128,21 @@ function App() {
           <ProfileCard
             profile={profile}
             onActivity={() => void toggleActivity(profile.user.login)}
-            onDownloadCard={() => void handleCardDownload(profile)}
+            onDownloadCard={() => void handleCardDownload(profile, visibleRepos)}
             onExport={() => exportData(profile)}
             onShare={() => void handleShare(profile)}
           />
           {activityVisible && (
             <ActivityPanel events={activity?.events} error={activity?.error} loading={activity?.loading} />
           )}
-          <RepositoryAnalysis repos={profile.repos} />
-          <RepositoryList repos={profile.repos} />
+          <RepositoryAnalysis repos={visibleRepos} />
+          <RepositoryList
+            filter={filter}
+            hidden={hiddenRepos}
+            onFilterChange={updateFilter}
+            repos={visibleRepos}
+            resetKey={profile.user.login}
+          />
         </>
       )}
 

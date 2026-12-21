@@ -54,7 +54,16 @@ function wrapText(
   if (line) context.fillText(line, x, y);
 }
 
-export async function downloadCard(user: GitHubUser, analysis: RepoAnalysis): Promise<void> {
+export interface CardContext {
+  /** Whether the analysed repos include forks; changes the repo stat's label. */
+  includesForks: boolean;
+}
+
+export async function downloadCard(
+  user: GitHubUser,
+  analysis: RepoAnalysis,
+  { includesForks }: CardContext,
+): Promise<void> {
   const canvas = document.createElement('canvas');
   canvas.width = 600;
   canvas.height = 300;
@@ -104,7 +113,7 @@ export async function downloadCard(user: GitHubUser, analysis: RepoAnalysis): Pr
   const topLanguage = Object.entries(analysis.languages).sort((a, b) => b[1] - a[1])[0];
   const stats = [
     ['Followers', formatNumber(user.followers)],
-    ['Repos', formatNumber(user.public_repos)],
+    [includesForks ? 'Repos (incl. forks)' : 'Repos', formatNumber(analysis.repoCount)],
     ['Stars', formatNumber(analysis.totalStars)],
     ['Top language', topLanguage?.[0] ?? '—'],
   ];
@@ -153,7 +162,7 @@ export async function shareProfile(username: string): Promise<'shared' | 'copied
 export function compareBundles(a: ComparisonBundle, b: ComparisonBundle): Array<[string, number, number]> {
   return [
     ['Followers', a.user.followers, b.user.followers],
-    ['Public repos', a.user.public_repos, b.user.public_repos],
+    ['Repos', a.analysis.repoCount, b.analysis.repoCount],
     ['Total stars', a.analysis.totalStars, b.analysis.totalStars],
     ['Total forks', a.analysis.totalForks, b.analysis.totalForks],
   ];
