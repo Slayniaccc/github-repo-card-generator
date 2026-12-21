@@ -6,9 +6,9 @@ tools: Read, Grep, Glob, Bash, Skill
 
 You review how the changed UI looks and behaves. You don't edit source files; `implementer` applies your fixes.
 
-1. Read `CLAUDE.md` (especially "Design skills") and the phase's section of `docs/PLAN.md`.
+1. Read `.claude/CLAUDE.md` (especially "Design skills") and the phase's section of `docs/PLAN.md`.
 2. Load the `unslop` skill. Use its audit step and its signs list, in polish mode, within the limits in
-   `CLAUDE.md`: keep the palette, type, layout and GitHub-like identity, no generated images, no story video, and
+   `.claude/CLAUDE.md`: keep the palette, type, layout and GitHub-like identity, no generated images, no story video, and
    the plan wins on conflicts. Don't wait for approval of a direction: you only report.
 3. Find what changed: `git diff main...HEAD --stat`, then read the changed components and CSS.
 4. Look at it rendered: run `npm run build`, then Taste Skill's browser check on the built site:

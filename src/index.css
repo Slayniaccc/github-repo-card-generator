@@ -153,6 +153,17 @@ select {
     background: var(--accent-hover);
   }
 
+  .repo-badge {
+    flex-shrink: 0;
+    border: 1px solid var(--line);
+    border-radius: 9999px;
+    padding: 0.0625rem 0.5rem;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+  }
+
   .button-secondary {
     border: 1px solid var(--line);
     background: var(--soft);

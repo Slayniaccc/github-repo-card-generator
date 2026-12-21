@@ -9,6 +9,7 @@ export interface GitHubUser {
   public_repos: number;
   location: string | null;
   company: string | null;
+  created_at: string;
 }
 
 export interface GitHubRepo {
@@ -21,6 +22,10 @@ export interface GitHubRepo {
   stargazers_count: number;
   forks_count: number;
   updated_at: string;
+  pushed_at: string;
+  fork: boolean;
+  archived: boolean;
+  topics?: string[];
 }
 
 export interface GitHubEvent {
@@ -43,6 +48,7 @@ export interface RepoAnalysis {
   totalForks: number;
   languages: Record<string, number>;
   mostPopular?: GitHubRepo;
+  repoCount: number;
 }
 
 export interface ProfileBundle {

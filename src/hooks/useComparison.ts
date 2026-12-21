@@ -1,11 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { analyzeRepos } from '../lib/format';
 import { fetchProfileBundle, GITHUB_USERNAME_PATTERN } from '../lib/github';
-import type { ComparisonBundle } from '../types';
+import { filterRepos, type RepoFilter } from '../lib/repos';
+import type { ComparisonBundle, ProfileBundle } from '../types';
 
-export function useComparison() {
+function toComparison({ user, repos }: ProfileBundle, filter: RepoFilter): ComparisonBundle {
+  return { user, analysis: analyzeRepos(filterRepos(repos, filter)) };
+}
+
+/** Keeps the fetched repos so a filter change re-analyses them without refetching. */
+export function useComparison(filter: RepoFilter) {
   const [names, setNames] = useState<[string, string]>(['', '']);
-  const [comparison, setComparison] = useState<[ComparisonBundle, ComparisonBundle] | null>(null);
+  const [bundles, setBundles] = useState<[ProfileBundle, ProfileBundle] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const compareController = useRef<AbortController | null>(null);
@@ -28,7 +34,7 @@ export function useComparison() {
     const controller = new AbortController();
     compareController.current = controller;
     setError(null);
-    setComparison(null);
+    setBundles(null);
     setLoading(true);
     try {
       const [dataA, dataB] = await Promise.all([
@@ -36,10 +42,7 @@ export function useComparison() {
         fetchProfileBundle(usernameB, controller.signal),
       ]);
       if (compareController.current !== controller) return;
-      setComparison([
-        { user: dataA.user, analysis: analyzeRepos(dataA.repos) },
-        { user: dataB.user, analysis: analyzeRepos(dataB.repos) },
-      ]);
+      setBundles([dataA, dataB]);
     } catch (reason) {
       if (reason instanceof Error && reason.name === 'AbortError') return;
       setError(reason instanceof Error ? reason.message : 'Failed to load profile comparison.');
@@ -47,6 +50,11 @@ export function useComparison() {
       if (compareController.current === controller) setLoading(false);
     }
   }
+
+  const comparison = useMemo<[ComparisonBundle, ComparisonBundle] | null>(
+    () => (bundles ? [toComparison(bundles[0], filter), toComparison(bundles[1], filter)] : null),
+    [bundles, filter],
+  );
 
   return { names, setNames, comparison, error, loading, compare };
 }

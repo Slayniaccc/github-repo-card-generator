@@ -3,7 +3,7 @@
 Copy everything in this folder into the root of your repo (keep the hidden `.claude/` folder).
 
 ```text
-CLAUDE.md                        project memory Claude Code reads every session
+.claude/CLAUDE.md                project memory Claude Code reads every session
 docs/PLAN.md                     the implementation plan (phases 0-7)
 .claude/agents/test-writer.md    writes tests from the plan first
 .claude/agents/implementer.md    writes code until tests + build pass (uses Taste Skill for UI)
@@ -38,7 +38,7 @@ unzip ~/Downloads/github-repo-card-generator-agents.zip -d /tmp/kit
 cp -R /tmp/kit/github-repo-card-generator-agents/. .
 chmod +x scripts/run-phases.sh
 printf "logs/\n.taste-skill/\nunslop/\nunslop-story/\n" >> .gitignore
-git add CLAUDE.md docs .claude scripts .gitignore README-AGENTS.md
+git add docs .claude scripts .gitignore
 git commit -m "Add Claude Code agent setup and implementation plan"
 git push
 ```

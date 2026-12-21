@@ -34,5 +34,6 @@ export function analyzeRepos(repos: GitHubRepo[]): RepoAnalysis {
     totalForks: repos.reduce((sum, repo) => sum + repo.forks_count, 0),
     languages,
     mostPopular: [...repos].sort((a, b) => b.stargazers_count - a.stargazers_count)[0],
+    repoCount: repos.length,
   };
 }

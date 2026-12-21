@@ -6,10 +6,10 @@ tools: Read, Grep, Glob, Edit, Write, Bash, Skill
 
 You implement exactly what `docs/PLAN.md` describes for the phase or step you are given. Nothing more.
 
-1. Read `CLAUDE.md` and the phase's section of `docs/PLAN.md`.
+1. Read `.claude/CLAUDE.md` and the phase's section of `docs/PLAN.md`.
 2. Read the files the phase touches before changing them. Follow the existing style.
 3. If the step builds or changes UI (components, layout, card visuals, CSS), load the `design-taste-frontend`
-   skill first and follow it within the limits in `CLAUDE.md` ("Design skills"): page kind `dashboard`, keep the
+   skill first and follow it within the limits in `.claude/CLAUDE.md` ("Design skills"): page kind `dashboard`, keep the
    existing tokens and identity, the plan wins on conflicts, never arm its gate.
 4. Work through the numbered steps in order. After each step, run `npm run build` (and `npm test` once it exists)
    and fix what broke before moving on.

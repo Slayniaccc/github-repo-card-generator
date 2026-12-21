@@ -9,7 +9,7 @@ interface ProfileComparisonProps {
 
 const axes = [
   { label: 'Followers', value: (profile: ComparisonBundle) => profile.user.followers },
-  { label: 'Repos', value: (profile: ComparisonBundle) => profile.user.public_repos },
+  { label: 'Repos', value: (profile: ComparisonBundle) => profile.analysis.repoCount },
   { label: 'Stars', value: (profile: ComparisonBundle) => profile.analysis.totalStars },
   { label: 'Forks', value: (profile: ComparisonBundle) => profile.analysis.totalForks },
 ];
