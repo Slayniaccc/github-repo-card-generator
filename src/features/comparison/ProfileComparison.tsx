@@ -20,11 +20,13 @@ function RadarChart({ a, b }: { a: ComparisonBundle; b: ComparisonBundle }) {
   const angleFor = (index: number) => (Math.PI * 2 * index) / axes.length - Math.PI / 2;
   const maxes = axes.map((axis) => Math.max(axis.value(a), axis.value(b), 1));
   const pointsFor = (profile: ComparisonBundle) =>
-    axes.map((axis, index) => {
-      const angle = angleFor(index);
-      const value = (axis.value(profile) / maxes[index]) * radius;
-      return `${center + value * Math.cos(angle)},${center + value * Math.sin(angle)}`;
-    }).join(' ');
+    axes
+      .map((axis, index) => {
+        const angle = angleFor(index);
+        const value = (axis.value(profile) / maxes[index]) * radius;
+        return `${center + value * Math.cos(angle)},${center + value * Math.sin(angle)}`;
+      })
+      .join(' ');
 
   return (
     <div className="mx-auto mt-6 max-w-sm border-t border-line pt-5">
@@ -38,10 +40,12 @@ function RadarChart({ a, b }: { a: ComparisonBundle; b: ComparisonBundle }) {
           <polygon
             className="fill-none stroke-line"
             key={fraction}
-            points={axes.map((_, index) => {
-              const angle = angleFor(index);
-              return `${center + fraction * radius * Math.cos(angle)},${center + fraction * radius * Math.sin(angle)}`;
-            }).join(' ')}
+            points={axes
+              .map((_, index) => {
+                const angle = angleFor(index);
+                return `${center + fraction * radius * Math.cos(angle)},${center + fraction * radius * Math.sin(angle)}`;
+              })
+              .join(' ')}
             strokeWidth="1"
           />
         ))}
@@ -73,8 +77,14 @@ function RadarChart({ a, b }: { a: ComparisonBundle; b: ComparisonBundle }) {
         <polygon points={pointsFor(b)} fill="var(--chart-b-fill)" stroke="var(--chart-b)" strokeWidth="2" />
       </svg>
       <div className="mt-3 flex justify-center gap-5 text-xs text-muted">
-        <span><i className="mr-2 inline-block size-2 rounded-full bg-accent" />{a.user.login}</span>
-        <span><i className="mr-2 inline-block size-2 rounded-full bg-blue-400" />{b.user.login}</span>
+        <span>
+          <i className="mr-2 inline-block size-2 rounded-full bg-accent" />
+          {a.user.login}
+        </span>
+        <span>
+          <i className="mr-2 inline-block size-2 rounded-full bg-blue-400" />
+          {b.user.login}
+        </span>
       </div>
     </div>
   );
@@ -103,9 +113,10 @@ function LanguageOverlap({ a, b }: { a: ComparisonBundle; b: ComparisonBundle })
           <div className="rounded-xl bg-soft p-3" key={title}>
             <h4 className="mb-2 text-xs font-semibold text-muted">{title}</h4>
             <div className="flex flex-wrap gap-2">
-              {languages.length === 0
-                ? <span className="text-sm text-muted">None</span>
-                : languages.map((language) => (
+              {languages.length === 0 ? (
+                <span className="text-sm text-muted">None</span>
+              ) : (
+                languages.map((language) => (
                   <span
                     className="inline-flex items-center gap-1.5 rounded-full border border-line px-2 py-1 text-xs text-app"
                     key={language}
@@ -116,7 +127,8 @@ function LanguageOverlap({ a, b }: { a: ComparisonBundle; b: ComparisonBundle })
                     />
                     {language}
                   </span>
-                ))}
+                ))
+              )}
             </div>
           </div>
         ))}
@@ -140,9 +152,7 @@ export function ProfileComparison({ profiles }: ProfileComparisonProps) {
               alt={`${profile.user.login}'s avatar`}
               loading="lazy"
             />
-            <h3 className="font-semibold text-heading">
-              {profile.user.name || profile.user.login}
-            </h3>
+            <h3 className="font-semibold text-heading">{profile.user.name || profile.user.login}</h3>
             <p className="text-sm text-muted">@{profile.user.login}</p>
           </div>
         ))}

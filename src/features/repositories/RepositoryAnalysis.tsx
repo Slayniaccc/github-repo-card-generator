@@ -1,9 +1,4 @@
-import {
-  Code,
-  GitBranch,
-  Star,
-  Trophy,
-} from '@phosphor-icons/react';
+import { Code, GitBranch, Star, Trophy } from '@phosphor-icons/react';
 import { analyzeRepos, formatNumber } from '../../lib/format';
 import { LANGUAGE_COLORS } from '../../lib/github';
 import type { GitHubRepo } from '../../types';
@@ -27,7 +22,9 @@ export function RepositoryAnalysis({ repos }: RepositoryAnalysisProps) {
         <Stat icon={<Star size={17} weight="fill" />} value={formatNumber(analysis.totalStars)} label="total stars" />
         <Stat icon={<GitBranch size={17} />} value={formatNumber(analysis.totalForks)} label="total forks" />
         {topLanguage && <Stat icon={<Code size={17} />} value={topLanguage[0]} label="most used" />}
-        {analysis.mostPopular && <Stat icon={<Trophy size={17} />} value={analysis.mostPopular.name} label="top repo" />}
+        {analysis.mostPopular && (
+          <Stat icon={<Trophy size={17} />} value={analysis.mostPopular.name} label="top repo" />
+        )}
       </div>
 
       {languageTotal > 0 && (
@@ -39,10 +36,7 @@ export function RepositoryAnalysis({ repos }: RepositoryAnalysisProps) {
               const percent = Math.round((count / languageTotal) * 100);
               const color = LANGUAGE_COLORS[name] ?? LANGUAGE_COLORS.default;
               return (
-                <div
-                  className="grid grid-cols-[minmax(6rem,1fr)_2fr_2.5rem] items-center gap-3 text-sm"
-                  key={name}
-                >
+                <div className="grid grid-cols-[minmax(6rem,1fr)_2fr_2.5rem] items-center gap-3 text-sm" key={name}>
                   <span className="flex items-center gap-2 text-app">
                     <i className="size-2.5 rounded-full" style={{ backgroundColor: color }} />
                     {name}

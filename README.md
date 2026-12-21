@@ -1,5 +1,9 @@
 # GitHub Repo Card Generator
 
+[![CI](https://github.com/Slayniaccc/github-repo-card-generator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Slayniaccc/github-repo-card-generator/actions/workflows/ci.yml)
+
+[Live site](https://slayniaccc.github.io/github-repo-card-generator/)
+
 A responsive GitHub profile viewer built with React, TypeScript, and Tailwind CSS. It shows profile and repository details, compares accounts, and exports a shareable profile card.
 
 ## Features
@@ -22,6 +26,8 @@ A responsive GitHub profile viewer built with React, TypeScript, and Tailwind CS
 | UI | React 19 and TypeScript |
 | Styling | Tailwind CSS 4 |
 | Build | Vite |
+| Tests | Vitest and Testing Library |
+| Code quality | ESLint and Prettier |
 | Icons | Phosphor |
 | Data | GitHub REST API v3 |
 | Offline support | Service worker and web app manifest |
@@ -40,7 +46,15 @@ npm run build
 npm run preview
 ```
 
-The static site is generated in `dist/`. Deploy that directory to GitHub Pages or another static host. The Vite configuration uses relative asset paths for project pages.
+To run the same checks as CI:
+
+```bash
+npm run lint
+npm run format:check
+npm test
+```
+
+The static site is generated in `dist/`. Pushes to `main` deploy it to GitHub Pages through GitHub Actions; any other static host works too. The Vite configuration uses relative asset paths for project pages.
 
 The app uses the unauthenticated GitHub API, which allows up to 60 requests per hour per IP. A normal profile search fetches the profile and up to 300 repositories in parallel. Recent activity is fetched only when opened; cached results are reused for five minutes.
 
@@ -60,6 +74,12 @@ src/
     comparison/
     profile/
     repositories/
+  hooks/
+    useActivity.ts
+    useComparison.ts
+    useProfileSearch.ts
+    useSuggestions.ts
+    useTheme.ts
   lib/
     export.ts
     format.ts
@@ -69,7 +89,7 @@ public/
   sw.js
 ```
 
-`src/App.tsx` coordinates application state. Feature components are grouped by profile, comparison, activity, and repository workflows. GitHub requests and shared utilities live in `src/lib/`; theme tokens and shared Tailwind component styles are in `src/index.css`.
+`src/App.tsx` handles layout and wiring; application state lives in the hooks in `src/hooks/`. Tests sit next to the code they cover. Feature components are grouped by profile, comparison, activity, and repository workflows. GitHub requests and shared utilities live in `src/lib/`; theme tokens and shared Tailwind component styles are in `src/index.css`.
 
 ## Contributing
 
@@ -77,4 +97,4 @@ Issues and pull requests are welcome. For non-trivial changes, open an issue fir
 
 ## License
 
-No license file is included in this repository yet, so all rights are reserved by default. Add a license file if you want to permit reuse.
+Released under the [MIT License](LICENSE).
