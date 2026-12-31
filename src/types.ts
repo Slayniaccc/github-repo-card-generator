@@ -23,6 +23,7 @@ export interface GitHubRepo {
   forks_count: number;
   updated_at: string;
   pushed_at: string;
+  created_at?: string;
   fork: boolean;
   archived: boolean;
   topics?: string[];
