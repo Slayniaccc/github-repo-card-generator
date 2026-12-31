@@ -674,23 +674,36 @@ select {
   .player-card {
     position: relative;
     display: grid;
-    min-height: 420px;
+    min-height: 440px;
     transform: rotateX(var(--tilt-x, 0deg)) rotateY(calc(var(--tilt-y, 0deg) + var(--flip, 0deg)));
     transform-style: preserve-3d;
-    transition: transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 450ms var(--ease);
+  }
+
+  .player-card.is-still {
+    transform: none;
   }
 
   .player-card.is-flipped {
     --flip: 180deg;
   }
 
+  /* Card stock: the kit colour with mown stripes, a chalk edge, and light that follows the pointer. */
   .player-face {
+    position: relative;
     grid-area: 1 / 1;
     display: flex;
+    overflow: hidden;
     flex-direction: column;
-    border-radius: 1rem;
-    background: var(--kit);
-    padding: 1.5rem;
+    border-radius: 18px;
+    background:
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 3.5%) 0 28px, transparent 28px 56px),
+      linear-gradient(180deg, #18603a 0%, var(--kit) 100%);
+    box-shadow:
+      inset 0 0 0 1px rgb(238 243 236 / 14%),
+      0 1px 2px rgb(0 0 0 / 20%),
+      0 18px 40px -12px rgb(0 0 0 / 35%);
+    padding: 24px;
     color: var(--chalk);
     backface-visibility: hidden;
   }
@@ -698,10 +711,21 @@ select {
   .player-face::after {
     position: absolute;
     inset: 0;
-    border-radius: 1rem;
-    background: repeating-linear-gradient(90deg, rgb(255 255 255 / 3%) 0 28px, transparent 28px 56px);
+    background: radial-gradient(
+      circle at var(--light-x, 50%) var(--light-y, 0%),
+      rgb(255 255 255 / 14%),
+      transparent 55%
+    );
     content: '';
+    opacity: 0;
     pointer-events: none;
+    transition: opacity 200ms var(--ease);
+  }
+
+  @media (hover: hover) {
+    .player-stage:hover .player-face::after {
+      opacity: 1;
+    }
   }
 
   .player-back {
@@ -710,8 +734,8 @@ select {
 
   .player-face-photo {
     display: flex;
-    width: 5rem;
-    height: 5rem;
+    width: 76px;
+    height: 76px;
     align-items: center;
     justify-content: center;
     border: 2px solid currentColor;
