@@ -442,6 +442,37 @@ select {
     }
   }
 
+  .history-grid {
+    stroke: var(--line);
+  }
+
+  .history-axis {
+    fill: var(--muted);
+    font-size: 12px;
+  }
+
+  .history-value {
+    fill: var(--heading);
+    font-family: 'Barlow Condensed', system-ui, sans-serif;
+    font-size: 15px;
+  }
+
+  .history-line {
+    fill: none;
+    stroke: var(--accent-strong);
+    stroke-width: 2.5;
+  }
+
+  .history-dot {
+    fill: var(--surface);
+    stroke: var(--accent-strong);
+    stroke-width: 2.5;
+  }
+
+  .history-dot.is-active {
+    fill: var(--accent-strong);
+  }
+
   .repo-score {
     display: flex;
     min-height: 2.5rem;

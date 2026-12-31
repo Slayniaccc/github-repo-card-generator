@@ -15,6 +15,7 @@ The rating describes repo hygiene, not how good someone is as a developer.
 - A player card that tilts and flips, a radar chart of the attributes, and a year of weekly commits
 - See exactly which files earned each check, linked to GitHub
 - An evidence page (`?user=<login>&view=evidence`) where every number links to the files, workflow runs and commits behind it, ready to share or print to PDF
+- Rating over time: replays each repo's files month by month for six months, charts the rating and says what moved it
 - Paste a job ad to see which requirements your repos prove, with links, and which are gaps (the ad never leaves the browser)
 - A fix plan ranked by how much each fix raises the rating, with one-click pull requests that add a licence or a CI workflow suited to the repo's build setup
 - Search GitHub users with username suggestions and recent searches
