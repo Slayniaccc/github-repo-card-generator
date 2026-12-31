@@ -13,6 +13,7 @@ import { SearchForm } from './features/profile/SearchForm';
 import { RepositoryAnalysis } from './features/repositories/RepositoryAnalysis';
 import { RepositoryList } from './features/repositories/RepositoryList';
 import { CardStudio, type CardSubject } from './features/card/CardStudio';
+import { FixPlan } from './features/fixes/FixPlan';
 import { ScoutingSection } from './features/scouting/ScoutingSection';
 import { useActivity } from './hooks/useActivity';
 import { useComparison } from './hooks/useComparison';
@@ -153,6 +154,9 @@ function App() {
             state={scouting}
             user={profile.user}
           />
+          {scouting.status === 'ready' && (
+            <FixPlan repos={profile.repos} result={scouting.result} user={profile.user} />
+          )}
           {activityVisible && (
             <ActivityPanel events={activity?.events} error={activity?.error} loading={activity?.loading} />
           )}
