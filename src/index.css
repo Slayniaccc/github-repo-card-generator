@@ -371,6 +371,34 @@ select {
     }
   }
 
+  .studio {
+    width: min(56rem, calc(100vw - 2rem));
+  }
+
+  .kit-option {
+    display: inline-flex;
+    min-height: 2.25rem;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    color: var(--app-text);
+    font-size: 0.875rem;
+  }
+
+  .kit-option[aria-pressed='true'] {
+    border-color: var(--accent-strong);
+    color: var(--heading);
+  }
+
+  .kit-swatch {
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 1px solid var(--muted);
+    border-radius: 0.1875rem;
+  }
+
   .repo-score {
     display: flex;
     min-height: 2.5rem;

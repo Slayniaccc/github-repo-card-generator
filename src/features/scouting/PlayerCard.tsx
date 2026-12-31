@@ -1,4 +1,4 @@
-import { ArrowsClockwise } from '@phosphor-icons/react';
+import { ArrowsClockwise, IdentificationBadge } from '@phosphor-icons/react';
 import { useRef, useState, type PointerEvent } from 'react';
 import { ATTRIBUTE_INFO, ATTRIBUTE_ORDER, initialsFor, languageCode, topLanguage } from '../../shared/scouting';
 import type { ScoutingResult } from '../../lib/scouting/fetchScouting';
@@ -7,11 +7,12 @@ import type { GitHubUser } from '../../types';
 interface PlayerCardProps {
   user: GitHubUser;
   result: ScoutingResult;
+  onMakeCard: () => void;
 }
 
 const reduceMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
-export function PlayerCard({ user, result }: PlayerCardProps) {
+export function PlayerCard({ user, result, onMakeCard }: PlayerCardProps) {
   const [flipped, setFlipped] = useState(false);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const frame = useRef<number | null>(null);
@@ -82,14 +83,19 @@ export function PlayerCard({ user, result }: PlayerCardProps) {
           </div>
         </div>
       </div>
-      <button
-        aria-pressed={flipped}
-        className="button button-secondary justify-self-center"
-        onClick={() => setFlipped((value) => !value)}
-        type="button"
-      >
-        <ArrowsClockwise size={18} /> {flipped ? 'Show ratings' : 'Show best repos'}
-      </button>
+      <div className="grid grid-cols-2 gap-2">
+        <button className="button button-primary" onClick={onMakeCard} type="button">
+          <IdentificationBadge size={18} /> Make card
+        </button>
+        <button
+          aria-pressed={flipped}
+          className="button button-secondary"
+          onClick={() => setFlipped((value) => !value)}
+          type="button"
+        >
+          <ArrowsClockwise size={18} /> {flipped ? 'Ratings' : 'Best repos'}
+        </button>
+      </div>
     </div>
   );
 }

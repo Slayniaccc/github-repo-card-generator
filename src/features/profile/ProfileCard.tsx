@@ -56,7 +56,7 @@ export function ProfileCard({ profile, onActivity, onDownloadCard, onExport, onS
           <ShareNetwork size={18} /> Share
         </button>
         <button className="button button-secondary" onClick={onDownloadCard} type="button">
-          <Image size={18} /> Download Card
+          <Image size={18} /> Make card
         </button>
         <button className="button button-secondary" onClick={onActivity} type="button">
           <ClockCounterClockwise size={18} /> Recent Activity

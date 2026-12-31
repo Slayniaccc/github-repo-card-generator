@@ -12,6 +12,7 @@ import { RecentSearches } from './features/profile/RecentSearches';
 import { SearchForm } from './features/profile/SearchForm';
 import { RepositoryAnalysis } from './features/repositories/RepositoryAnalysis';
 import { RepositoryList } from './features/repositories/RepositoryList';
+import { CardStudio, type CardSubject } from './features/card/CardStudio';
 import { ScoutingSection } from './features/scouting/ScoutingSection';
 import { useActivity } from './hooks/useActivity';
 import { useComparison } from './hooks/useComparison';
@@ -20,10 +21,9 @@ import { useRepoFilter } from './hooks/useRepoFilter';
 import { useScouting } from './hooks/useScouting';
 import { useSuggestions } from './hooks/useSuggestions';
 import { useTheme } from './hooks/useTheme';
-import { downloadCard, exportData, shareProfile } from './lib/export';
-import { analyzeRepos } from './lib/format';
+import { exportData, shareProfile } from './lib/export';
 import { countHidden, filterRepos } from './lib/repos';
-import type { GitHubRepo, ProfileBundle } from './types';
+import type { ProfileBundle } from './types';
 
 function App() {
   const { theme, toggleTheme } = useTheme();
@@ -38,6 +38,7 @@ function App() {
   const hiddenRepos = useMemo(() => countHidden(profile?.repos ?? [], filter), [profile, filter]);
   const [scoutAttempt, setScoutAttempt] = useState(0);
   const scouting = useScouting(profile, filter, scoutAttempt);
+  const [cardSubject, setCardSubject] = useState<CardSubject | null>(null);
   const scores = useMemo(
     () =>
       scouting.status === 'ready' ? new Map(scouting.result.repos.map((score) => [score.name, score])) : undefined,
@@ -72,12 +73,12 @@ function App() {
     }
   }
 
-  async function handleCardDownload({ user }: ProfileBundle, repos: GitHubRepo[]) {
-    try {
-      await downloadCard(user, analyzeRepos(repos), { includesForks: filter.includeForks });
-    } catch (reason) {
-      showError(reason instanceof Error ? reason.message : 'Could not generate the profile card.');
+  function openCard(subject: CardSubject) {
+    if (scouting.status !== 'ready') {
+      toast('The rating is still loading. Try again in a moment.', 'info');
+      return;
     }
+    setCardSubject(subject);
   }
 
   const retryUsername = error?.retryUsername;
@@ -142,11 +143,16 @@ function App() {
           <ProfileCard
             profile={profile}
             onActivity={() => void toggleActivity(profile.user.login)}
-            onDownloadCard={() => void handleCardDownload(profile, visibleRepos)}
+            onDownloadCard={() => openCard({ kind: 'profile' })}
             onExport={() => exportData(profile)}
             onShare={() => void handleShare(profile)}
           />
-          <ScoutingSection onRetry={() => setScoutAttempt((n) => n + 1)} state={scouting} user={profile.user} />
+          <ScoutingSection
+            onMakeCard={() => openCard({ kind: 'profile' })}
+            onRetry={() => setScoutAttempt((n) => n + 1)}
+            state={scouting}
+            user={profile.user}
+          />
           {activityVisible && (
             <ActivityPanel events={activity?.events} error={activity?.error} loading={activity?.loading} />
           )}
@@ -160,8 +166,20 @@ function App() {
             onFilterChange={updateFilter}
             repos={visibleRepos}
             resetKey={profile.user.login}
+            onMakeCard={(repo) => {
+              const score = scores?.get(repo.name);
+              if (score) openCard({ kind: 'repo', repo, score });
+            }}
             scores={scores}
           />
+          {scouting.status === 'ready' && (
+            <CardStudio
+              onClose={() => setCardSubject(null)}
+              result={scouting.result}
+              subject={cardSubject}
+              user={profile.user}
+            />
+          )}
         </>
       )}
 

@@ -1,4 +1,14 @@
-import { ArrowSquareOut, Book, CaretDown, Check, Clock, GitBranch, Minus, Star } from '@phosphor-icons/react';
+import {
+  ArrowSquareOut,
+  Book,
+  CaretDown,
+  Check,
+  Clock,
+  GitBranch,
+  IdentificationBadge,
+  Minus,
+  Star,
+} from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 import { CONFIG, LANGUAGE_COLORS } from '../../lib/github';
 import { formatDate, formatNumber } from '../../lib/format';
@@ -16,6 +26,7 @@ interface RepositoryListProps {
   resetKey: string;
   /** Scores by repo name, once the profile has been rated. */
   scores?: ReadonlyMap<string, RepoScore>;
+  onMakeCard?: (repo: GitHubRepo) => void;
 }
 
 function hiddenSummary({ forks, archived }: HiddenCounts): string {
@@ -25,7 +36,15 @@ function hiddenSummary({ forks, archived }: HiddenCounts): string {
   return parts.join(' · ');
 }
 
-export function RepositoryList({ repos, hidden, filter, onFilterChange, resetKey, scores }: RepositoryListProps) {
+export function RepositoryList({
+  repos,
+  hidden,
+  filter,
+  onFilterChange,
+  resetKey,
+  scores,
+  onMakeCard,
+}: RepositoryListProps) {
   const [language, setLanguage] = useState('all');
   const [sort, setSort] = useState<RepoSort>('updated');
   const [displayCount, setDisplayCount] = useState<number>(CONFIG.maxRepos);
@@ -232,15 +251,27 @@ export function RepositoryList({ repos, hidden, filter, onFilterChange, resetKey
                   </div>
                   {scored && <Evidence repo={repo} score={scored} />}
                 </div>
-                <a
-                  aria-label={`View ${repo.name} on GitHub`}
-                  className="icon-button self-start"
-                  href={repo.html_url}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
-                  <ArrowSquareOut size={18} />
-                </a>
+                <div className="flex flex-col gap-2">
+                  {scored && onMakeCard && (
+                    <button
+                      aria-label={`Make a card for ${repo.name}`}
+                      className="icon-button"
+                      onClick={() => onMakeCard(repo)}
+                      type="button"
+                    >
+                      <IdentificationBadge size={18} />
+                    </button>
+                  )}
+                  <a
+                    aria-label={`View ${repo.name} on GitHub`}
+                    className="icon-button"
+                    href={repo.html_url}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    <ArrowSquareOut size={18} />
+                  </a>
+                </div>
               </article>
             );
           })}

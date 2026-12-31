@@ -20,7 +20,8 @@ The rating describes repo hygiene, not how good someone is as a developer.
 - Browse recent public activity, loaded only when requested
 - Filter and sort repositories, then reveal more results in batches
 - Leave forked and archived repositories out of stats and lists, with toggles to include them
-- Export profile data as JSON or download a PNG summary card
+- Export profile data as JSON
+- Card Studio: player cards and repo cards in four kits, copied to the clipboard or saved as a sharp 2× PNG
 - Share bookmarkable profile links and toggle a persisted light or dark theme
 - Optional GitHub token for 5,000 requests an hour, kept in the tab unless you choose to remember it
 - Persistent ETag cache in IndexedDB, live API quota in the footer, and cached data when offline
