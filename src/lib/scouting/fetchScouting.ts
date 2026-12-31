@@ -24,6 +24,10 @@ export interface ScoutingResult {
   summary: string;
   /** Commits per week for the last 52 weeks, oldest first, across rated repos. Null if GitHub was still counting. */
   weeklyCommits: number[] | null;
+  /** The owner's commits per week for each rated repo, oldest first. Missing if GitHub was still counting. */
+  weeksByRepo: Record<string, number[]>;
+  /** Bytes per language for each rated repo. */
+  languagesByRepo: Record<string, Record<string, number>>;
   languageBytes: Record<string, number>;
   rated: number;
   eligible: number;
@@ -160,6 +164,12 @@ export async function scoutProfile(
     ? null
     : Array.from({ length: 52 }, (_, week) => activeRepos.reduce((sum, { weeks }) => sum + (weeks?.[week] ?? 0), 0));
   const scores = perRepo.map(({ score }) => score);
+  const weeksByRepo: Record<string, number[]> = {};
+  const languagesByRepo: Record<string, Record<string, number>> = {};
+  for (const { repo, weeks, languages } of perRepo) {
+    if (weeks) weeksByRepo[repo.name] = weeks;
+    languagesByRepo[repo.name] = languages;
+  }
   const stars = eligible.reduce((sum, repo) => sum + repo.stargazers_count, 0);
   const forks = eligible.reduce((sum, repo) => sum + repo.forks_count, 0);
   const attributes = computeAttributes({ repos: scores, weeklyCommits, languageBytes, stars, forks });
@@ -175,6 +185,8 @@ export async function scoutProfile(
     overall: overallRating(attributes),
     summary: summarise(attributes, labels),
     weeklyCommits,
+    weeksByRepo,
+    languagesByRepo,
     languageBytes,
     rated: chosen.length,
     eligible: eligible.length,
