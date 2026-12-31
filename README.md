@@ -19,6 +19,7 @@ The rating describes repo hygiene, not how good someone is as a developer.
 - Security check: flags committed secrets by file name, checks lockfile versions against osv.dev and offers a Dependabot config
 - Search the repo list; search, language and sort stay in the link, and comparisons share as `?compare=a,b`
 - Live SVG cards for a README, served by a small Vercel function (see Embeds)
+- A browser extension that shows the rating on GitHub profile pages
 - Paste a job ad to see which requirements your repos prove, with links, and which are gaps (the ad never leaves the browser)
 - A fix plan ranked by how much each fix raises the rating, with one-click pull requests that add a licence or a CI workflow suited to the repo's build setup
 - Search GitHub users with username suggestions and recent searches
@@ -90,6 +91,16 @@ To run it:
 1. Import the repo on Vercel. `vercel.json` sets the build to `npm run build:vercel`, which writes the app and the function to `.vercel/output`.
 2. Add a `GITHUB_TOKEN` environment variable: a fine-grained token with no extra permissions (public data only). Without it the function shares GitHub's 60 requests an hour.
 3. If the app itself stays on GitHub Pages, add a repository variable `VITE_EMBED_ORIGIN` (Settings → Secrets and variables → Actions → Variables) set to the Vercel address, so Card Studio can show the embed code.
+
+## Browser extension
+
+`extension/` adds a Scouted badge under the name on GitHub profile pages: the overall rating, the six attributes and a link to the full report. It rates the ten most recently pushed repos with the same code as the app and keeps each rating for six hours.
+
+1. `npm run build:extension`
+2. In Chrome, open `chrome://extensions`, turn on Developer mode, choose **Load unpacked** and pick `extension/dist`.
+3. Optional: in the extension's options, add a fine-grained token (public repositories, no permissions) to raise GitHub's limit from 60 to 5,000 requests an hour. One rating takes about 30.
+
+The extension only talks to api.github.com. The token stays in the browser's extension storage.
 
 ## Project structure
 

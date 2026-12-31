@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Scouted for GitHub</title>
+    <style>
+      body {
+        font:
+          14px/1.5 system-ui,
+          sans-serif;
+        margin: 16px;
+        min-width: 360px;
+        color: #1d1f17;
+      }
+      label {
+        display: block;
+        font-weight: 600;
+        margin-top: 12px;
+      }
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 6px 8px;
+        margin-top: 4px;
+        font: inherit;
+      }
+      p {
+        margin: 4px 0 0;
+        color: #555;
+      }
+      button {
+        margin-top: 14px;
+        padding: 6px 14px;
+        font: inherit;
+      }
+      #status {
+        margin-left: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <form id="form">
+      <label for="token">GitHub token (optional)</label>
+      <input id="token" autocomplete="off" spellcheck="false" type="password" />
+      <p>
+        A fine-grained token with public repository access only and no permissions. It raises GitHub’s limit from 60 to
+        5,000 requests an hour. It’s stored in this browser and only sent to api.github.com.
+      </p>
+      <label for="appUrl">Scouted app address</label>
+      <input id="appUrl" type="url" />
+      <p>Where “Full report” links to.</p>
+      <button type="submit">Save</button>
+      <span id="status" role="status"></span>
+    </form>
+    <script src="options.js" type="module"></script>
+  </body>
+</html>

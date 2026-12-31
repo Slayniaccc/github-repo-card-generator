@@ -6,7 +6,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-  globalIgnores(['dist', '.vercel', 'coverage', '.taste-skill', 'unslop', 'unslop-story']),
+  globalIgnores(['dist', '.vercel', 'extension/dist', 'coverage', '.taste-skill', 'unslop', 'unslop-story']),
   js.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
   {
@@ -24,7 +24,7 @@ export default defineConfig([
     extends: [tseslint.configs.disableTypeChecked],
   },
   {
-    files: ['scripts/**/*.js'],
+    files: ['scripts/**/*.js', 'extension/build.js'],
     languageOptions: { globals: globals.node },
   },
   {
