@@ -11,6 +11,12 @@ describe('monthlyPoints', () => {
       '2026-12-30',
     ]);
   });
+
+  it('uses the last day of a shorter month instead of rolling into the next', () => {
+    const points = monthlyPoints(new Date('2026-12-31T21:00:00Z'), 11).map((date) => date.toISOString().slice(0, 10));
+    expect(points.slice(-3)).toEqual(['2026-10-31', '2026-11-30', '2026-12-31']);
+    expect(points[0]).toBe('2026-02-28');
+  });
 });
 
 describe('weeksEndingAt', () => {

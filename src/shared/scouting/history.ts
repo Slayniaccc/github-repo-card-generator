@@ -10,6 +10,8 @@ export function monthlyPoints(now: Date, count: number): Date[] {
   return Array.from({ length: count }, (_, index) => {
     const date = new Date(now);
     date.setUTCMonth(date.getUTCMonth() - (count - 1 - index));
+    // The 31st has no match in a 30-day month and rolls into the next one: use that month's last day.
+    if (date.getUTCDate() !== now.getUTCDate()) date.setUTCDate(0);
     return date;
   });
 }
