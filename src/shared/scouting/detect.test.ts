@@ -39,6 +39,7 @@ describe('detectSignals', () => {
       deploy: ['.github/workflows/deploy-pages.yml'],
       partlyChecked: false,
       stack: null,
+      rootFiles: ['README.md', 'LICENSE'],
     });
   });
 

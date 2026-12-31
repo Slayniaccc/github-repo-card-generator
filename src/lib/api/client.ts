@@ -16,6 +16,8 @@ export interface FetchOptions {
   /** Skip the cache for this GET. */
   noCache?: boolean;
   accept?: string;
+  /** Read the body as text, for raw file contents. */
+  raw?: boolean;
 }
 
 export interface FetchResult<T> {
@@ -82,7 +84,7 @@ export async function githubRequest<T>(path: string, options: FetchOptions = {})
     throw error;
   }
 
-  const data = (response.status === 204 ? null : await response.json()) as T;
+  const data = (response.status === 204 ? null : options.raw ? await response.text() : await response.json()) as T;
   if (cacheable && response.status === 200) {
     await writeCache(url, { etag: response.headers.get('etag'), data, storedAt: Date.now(), tokenHash: fingerprint });
   }

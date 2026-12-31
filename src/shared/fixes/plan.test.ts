@@ -26,6 +26,7 @@ function repo(name: string, overrides: Partial<RepoScore['checks']> = {}, extra:
       deploy: [],
       partlyChecked: false,
       stack: { kind: 'maven' },
+      rootFiles: [],
     },
     ships: false,
     archived: false,

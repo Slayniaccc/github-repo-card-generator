@@ -21,6 +21,8 @@ export interface RepoSignals {
   partlyChecked: boolean;
   /** The build setup at the repo root, used to pick a CI template. */
   stack: Stack | null;
+  /** File names at the repo root (up to 200), for skill and dependency checks. */
+  rootFiles: string[];
 }
 
 const TEST_PATTERNS = [
@@ -61,6 +63,7 @@ export function detectStack(rootFiles: Set<string>): Stack | null {
 
 export function detectSignals(tree: TreeEntry[], meta: { hasLicence: boolean; truncated?: boolean }): RepoSignals {
   const files = tree.filter((entry) => entry.type === undefined || entry.type === 'blob');
+  const rootFiles = files.filter((entry) => !entry.path.includes('/')).map((entry) => entry.path);
   const readme = files.find((entry) => README_PATTERN.test(entry.path));
   const licence = files.find((entry) => LICENCE_PATTERN.test(entry.path));
   return {
@@ -72,6 +75,7 @@ export function detectSignals(tree: TreeEntry[], meta: { hasLicence: boolean; tr
       .filter((entry) => DEPLOY_FILES.test(entry.path) || DEPLOY_WORKFLOW.test(entry.path))
       .map((entry) => entry.path),
     partlyChecked: Boolean(meta.truncated),
-    stack: detectStack(new Set(files.filter((entry) => !entry.path.includes('/')).map((entry) => entry.path))),
+    stack: detectStack(new Set(rootFiles)),
+    rootFiles: rootFiles.slice(0, 200),
   };
 }

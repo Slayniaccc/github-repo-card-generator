@@ -20,6 +20,7 @@ const empty: RepoSignals = {
   deploy: [],
   partlyChecked: false,
   stack: null,
+  rootFiles: [],
 };
 const full: RepoSignals = {
   tests: ['a.test.ts'],
@@ -29,6 +30,7 @@ const full: RepoSignals = {
   deploy: ['vercel.json'],
   partlyChecked: false,
   stack: null,
+  rootFiles: [],
 };
 const meta = {
   name: 'r',
