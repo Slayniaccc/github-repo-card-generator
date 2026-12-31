@@ -13,7 +13,7 @@ The rating describes repo hygiene, not how good someone is as a developer.
 - Paste a job ad on the first screen: each requirement is matched to the repos that show it, and the result shares as one evidence page (`?skills=…&role=…`) that carries the matched skills, never the ad
 - Score every repo out of 100 from its files: tests, CI, licence, README size, recent pushes, description and topics
 - Six attributes (quality, consistency, docs, shipping, range, impact) and an overall rating, with the formula shown in the app
-- A player card that tilts and flips, a radar chart of the attributes, and a year of weekly commits
+- A player card that tilts and flips, and a year of weekly commits
 - See exactly which files earned each check, linked to GitHub
 - An evidence page (`?user=<login>&view=evidence`) where every number links to the files, workflow runs and commits behind it, ready to share or print to PDF
 - Rating over time: replays each repo's files month by month for six months, charts the rating and says what moved it
@@ -47,7 +47,7 @@ The rating describes repo hygiene, not how good someone is as a developer.
 | Build | Vite |
 | Tests | Vitest and Testing Library |
 | Code quality | ESLint and Prettier |
-| Icons | Phosphor |
+| Icons | iconoir |
 | Data | GitHub REST API v3 |
 | Offline support | Service worker and web app manifest |
 

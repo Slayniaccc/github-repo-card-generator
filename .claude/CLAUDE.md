@@ -1,7 +1,9 @@
-# GitHub Repo Card Generator
+# Scouted (GitHub Repo Card Generator)
 
-React 19 + TypeScript + Tailwind CSS 4 + Vite. Static site that reads the public GitHub REST API.
+React 19 + TypeScript + Tailwind CSS 4 + Vite. Static site that reads the public GitHub REST API, plus a Vercel
+function for SVG cards and a Chrome extension.
 The roadmap is in `docs/PLAN.md`: eight phases (0–7), each with steps, tests and a "Done when" line.
+Its "Scouted" section lists what was built differently and what is still open; it wins over the phase text.
 
 ## Commands
 
@@ -9,13 +11,17 @@ The roadmap is in `docs/PLAN.md`: eight phases (0–7), each with steps, tests a
 - `npm run build` – type-check (`tsc --noEmit`) and build
 - `npm test` – Vitest (exists from Phase 0 onwards)
 - `npm run lint` / `npm run format:check` – exist from Phase 0 onwards
+- `npm run build:vercel` – app plus `/api/card` in `.vercel/output`
+- `npm run build:extension` – the extension in `extension/dist`
 
 ## Layout
 
 - `src/App.tsx` coordinates state (split into `src/hooks/` in Phase 0)
-- `src/features/<area>/` – UI grouped by feature: profile, repositories, comparison, activity (card from Phase 2)
-- `src/lib/` – GitHub requests and pure helpers; `src/lib/card/` from Phase 2
-- `src/shared/` – DOM-free code shared with the serverless API (Phase 7)
+- `src/features/<area>/` – UI grouped by feature: profile, repositories, comparison, activity, card, scouting,
+  evidence, jobs, fixes, history, security, landing
+- `src/lib/` – GitHub requests and browser helpers; every GitHub request goes through `src/lib/api/client.ts`
+- `src/shared/` – DOM-free code shared with the serverless API and the extension (rating, card layout, job matching)
+- `server/` – the `/api/card` handler; `extension/` – the Chrome extension
 - Theme tokens live in `src/index.css` (`--page`, `--surface`, `--accent`, …). Use them, never raw hex in components.
 
 ## Conventions
@@ -26,7 +32,8 @@ The roadmap is in `docs/PLAN.md`: eight phases (0–7), each with steps, tests a
 - Keep logic in pure functions in `src/lib/` so it can be unit-tested without a DOM or canvas.
 - Tests sit next to the code: `foo.ts` → `foo.test.ts`. Shared fixtures in `src/test/fixtures.ts`.
 - Accessible by default: labelled controls, visible focus, `aria-live` for async status.
-- Never use `dangerouslySetInnerHTML`. Never log, export or put a GitHub token in a URL.
+- Never use `dangerouslySetInnerHTML`. Never log, export or put a GitHub token in a URL, or send it anywhere but
+  `api.github.com`.
 - No new dependency unless `docs/PLAN.md` names it. Ask (or note it in the PR) before adding any other.
 
 ## Design skills
@@ -43,7 +50,7 @@ Limits for both:
 
 - This app is a tool, not a marketing site. When Taste Skill asks for a page kind, use `dashboard`. Ignore
   landing-page rules (section counts, hero scenes, sequences).
-- Keep the GitHub-like identity: the tokens in `src/index.css`, Phosphor icons, the system font stack. Improve the
+- Keep the Scouted identity: the tokens in `src/index.css`, iconoir icons, Barlow and Barlow Condensed. Improve the
   parts the phase touches; don't restyle the rest of the app.
 - Unslop runs in **polish mode**: fix only what its audit finds, keep the palette, type and layout. The user has
   said to go ahead, so don't stop to ask for approval of a direction. No generated images, no story video.
