@@ -15,7 +15,8 @@
     "coverage": "vitest run --coverage",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "build:vercel": "npm run build && node scripts/build-vercel.js"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^6.0.2",
@@ -33,6 +34,7 @@
     "@types/react-dom": "^19.1.7",
     "@vitejs/plugin-react": "^4.7.0",
     "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "^0.25.12",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",

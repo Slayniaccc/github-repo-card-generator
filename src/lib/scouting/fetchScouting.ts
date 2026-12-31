@@ -1,13 +1,11 @@
 import {
-  ATTRIBUTE_INFO,
-  computeAttributes,
+  assembleScouting,
   detectSignals,
-  overallRating,
+  eligibleRepos,
+  repoMeta,
   SCOUTING_RULES,
   scoreRepo,
-  summarise,
-  type Attributes,
-  type RepoScore,
+  type ScoutingResult,
   type TreeEntry,
 } from '../../shared/scouting';
 import type { GitHubRepo } from '../../types';
@@ -16,29 +14,7 @@ import { GitHubError } from '../api/errors';
 import { apiStatus } from '../api/rateLimit';
 import { tokenStore } from '../api/token';
 
-export interface ScoutingResult {
-  login: string;
-  repos: RepoScore[];
-  attributes: Attributes;
-  overall: number;
-  summary: string;
-  /** Commits per week for the last 52 weeks, oldest first, across rated repos. Null if GitHub was still counting. */
-  weeklyCommits: number[] | null;
-  /** The owner's commits per week for each rated repo, oldest first. Missing if GitHub was still counting. */
-  weeksByRepo: Record<string, number[]>;
-  /** Bytes per language for each rated repo. */
-  languagesByRepo: Record<string, Record<string, number>>;
-  languageBytes: Record<string, number>;
-  rated: number;
-  eligible: number;
-  /** Repos whose tree GitHub cut short. */
-  partlyChecked: string[];
-  /** Why fewer repos were rated than were eligible, if they were. */
-  limitedBy: 'no-token' | 'low-quota' | null;
-  ratedAt: string;
-  stars: number;
-  forks: number;
-}
+export { eligibleRepos, type ScoutingResult };
 
 export interface ScoutingOptions {
   includeForks: boolean;
@@ -66,18 +42,6 @@ const wait = (ms: number, signal?: AbortSignal) =>
       reject(new DOMException('Aborted', 'AbortError'));
     });
   });
-
-/** Repos worth rating: not the profile README repo, forks and archived only when asked for, newest push first. */
-export function eligibleRepos(
-  login: string,
-  repos: GitHubRepo[],
-  options: Pick<ScoutingOptions, 'includeForks' | 'includeArchived'>,
-) {
-  return repos
-    .filter((repo) => repo.name.toLowerCase() !== login.toLowerCase())
-    .filter((repo) => (options.includeForks || !repo.fork) && (options.includeArchived || !repo.archived))
-    .sort((a, b) => new Date(b.pushed_at).getTime() - new Date(a.pushed_at).getTime());
-}
 
 export function ratingLimit(): { limit: number; limitedBy: ScoutingResult['limitedBy'] } {
   if (tokenStore.get()) return { limit: SCOUTING_RULES.ratedWithToken, limitedBy: null };
@@ -135,65 +99,9 @@ export async function scoutProfile(
     done += 1;
     options.onProgress?.(done, chosen.length);
     const signals = detectSignals(tree.tree, { hasLicence: Boolean(repo.license), truncated: tree.truncated });
-    const score = scoreRepo(
-      {
-        name: repo.name,
-        description: repo.description,
-        topics: repo.topics,
-        pushedAt: repo.pushed_at,
-        homepage: repo.homepage,
-        hasPages: repo.has_pages,
-        stars: repo.stargazers_count,
-        forks: repo.forks_count,
-        archived: repo.archived,
-      },
-      signals,
-      now,
-    );
+    const score = scoreRepo(repoMeta(repo), signals, now);
     return { repo, score, languages, weeks };
   });
 
-  const languageBytes: Record<string, number> = {};
-  for (const { languages } of perRepo) {
-    for (const [language, bytes] of Object.entries(languages))
-      languageBytes[language] = (languageBytes[language] ?? 0) + bytes;
-  }
-  const activeRepos = perRepo.filter(({ repo }) => !repo.archived);
-  const missingWeeks = activeRepos.some(({ weeks }) => weeks === null);
-  const weeklyCommits = missingWeeks
-    ? null
-    : Array.from({ length: 52 }, (_, week) => activeRepos.reduce((sum, { weeks }) => sum + (weeks?.[week] ?? 0), 0));
-  const scores = perRepo.map(({ score }) => score);
-  const weeksByRepo: Record<string, number[]> = {};
-  const languagesByRepo: Record<string, Record<string, number>> = {};
-  for (const { repo, weeks, languages } of perRepo) {
-    if (weeks) weeksByRepo[repo.name] = weeks;
-    languagesByRepo[repo.name] = languages;
-  }
-  const stars = eligible.reduce((sum, repo) => sum + repo.stargazers_count, 0);
-  const forks = eligible.reduce((sum, repo) => sum + repo.forks_count, 0);
-  const attributes = computeAttributes({ repos: scores, weeklyCommits, languageBytes, stars, forks });
-  const labels = Object.fromEntries(Object.entries(ATTRIBUTE_INFO).map(([key, info]) => [key, info.label])) as Record<
-    keyof Attributes,
-    string
-  >;
-
-  return {
-    login,
-    repos: scores,
-    attributes,
-    overall: overallRating(attributes),
-    summary: summarise(attributes, labels),
-    weeklyCommits,
-    weeksByRepo,
-    languagesByRepo,
-    languageBytes,
-    rated: chosen.length,
-    eligible: eligible.length,
-    partlyChecked: scores.filter((score) => score.signals.partlyChecked).map((score) => score.name),
-    limitedBy: chosen.length < eligible.length ? limitedBy : null,
-    ratedAt: now.toISOString(),
-    stars,
-    forks,
-  };
+  return assembleScouting({ login, eligible, rated: perRepo, limitedBy, now });
 }
