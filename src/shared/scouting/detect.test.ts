@@ -40,6 +40,7 @@ describe('detectSignals', () => {
       partlyChecked: false,
       stack: null,
       rootFiles: ['README.md', 'LICENSE'],
+      security: { risky: [], policy: null, updates: '.github/dependabot.yml' },
     });
   });
 

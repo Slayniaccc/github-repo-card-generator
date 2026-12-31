@@ -21,6 +21,7 @@ const empty: RepoSignals = {
   partlyChecked: false,
   stack: null,
   rootFiles: [],
+  security: { risky: [], policy: null, updates: null },
 };
 const full: RepoSignals = {
   tests: ['a.test.ts'],
@@ -31,6 +32,7 @@ const full: RepoSignals = {
   partlyChecked: false,
   stack: null,
   rootFiles: [],
+  security: { risky: [], policy: null, updates: null },
 };
 const meta = {
   name: 'r',

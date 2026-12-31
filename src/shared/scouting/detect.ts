@@ -1,3 +1,5 @@
+import { detectSecurity, type SecuritySignals } from '../security/paths';
+
 /** What a repo's file tree says about it. Path rules only: nothing here reads file contents. */
 export interface TreeEntry {
   path: string;
@@ -23,6 +25,8 @@ export interface RepoSignals {
   stack: Stack | null;
   /** File names at the repo root (up to 200), for skill and dependency checks. */
   rootFiles: string[];
+  /** Risky paths, a security policy and update config. */
+  security: SecuritySignals;
 }
 
 const TEST_PATTERNS = [
@@ -77,5 +81,8 @@ export function detectSignals(tree: TreeEntry[], meta: { hasLicence: boolean; tr
     partlyChecked: Boolean(meta.truncated),
     stack: detectStack(new Set(rootFiles)),
     rootFiles: rootFiles.slice(0, 200),
+    security: detectSecurity(
+      tree.filter((entry) => entry.type === undefined || entry.type === 'blob').map((entry) => entry.path),
+    ),
   };
 }
