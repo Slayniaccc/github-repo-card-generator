@@ -442,6 +442,31 @@ select {
     }
   }
 
+  .severity {
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0 0.5rem;
+    text-transform: capitalize;
+  }
+
+  .severity-critical,
+  .severity-high {
+    background: var(--danger-bg);
+    color: var(--danger);
+  }
+
+  .severity-moderate {
+    color: var(--warning);
+    outline: 1px solid currentColor;
+  }
+
+  .severity-low,
+  .severity-unknown {
+    color: var(--muted);
+    outline: 1px solid var(--line);
+  }
+
   .history-grid {
     stroke: var(--line);
   }
