@@ -12,7 +12,7 @@ import {
 import { ActivityStrip } from './ActivityStrip';
 import { AttributeRadar } from './AttributeRadar';
 
-export function ScoutingReport({ result }: { result: ScoutingResult }) {
+export function ScoutingReport({ result, onEvidence }: { result: ScoutingResult; onEvidence?: () => void }) {
   const [active, setActive] = useState<AttributeKey | null>(null);
   const strongest = ATTRIBUTE_ORDER.reduce((best, key) =>
     result.attributes[key] > result.attributes[best] ? key : best,
@@ -26,6 +26,14 @@ export function ScoutingReport({ result }: { result: ScoutingResult }) {
         </h2>
         <span className="text-sm text-muted">
           {result.rated} of {result.eligible} repos rated
+          {onEvidence && (
+            <>
+              {', '}
+              <button className="text-link underline" onClick={onEvidence} type="button">
+                see the evidence
+              </button>
+            </>
+          )}
         </span>
       </div>
       <p className="mt-2 text-app">{result.summary}</p>

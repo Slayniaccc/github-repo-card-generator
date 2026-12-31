@@ -399,6 +399,49 @@ select {
     border-radius: 0.1875rem;
   }
 
+  .evidence-attribute {
+    border-top: 1px solid var(--line);
+    padding-top: 0.75rem;
+  }
+
+  .evidence-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+
+  .evidence-table th,
+  .evidence-table td {
+    border-bottom: 1px solid var(--line);
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    text-align: left;
+    vertical-align: baseline;
+    white-space: nowrap;
+  }
+
+  .evidence-table thead th {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  @media print {
+    .no-print,
+    footer,
+    [aria-live='polite'].fixed {
+      display: none !important;
+    }
+
+    :root {
+      --page: #ffffff;
+      --surface: #ffffff;
+      --app-text: #1d1f17;
+      --heading: #000000;
+      --muted: #555555;
+      --link: #14532d;
+      --line: #cccccc;
+    }
+  }
+
   .repo-score {
     display: flex;
     min-height: 2.5rem;

@@ -13,6 +13,7 @@ import { SearchForm } from './features/profile/SearchForm';
 import { RepositoryAnalysis } from './features/repositories/RepositoryAnalysis';
 import { RepositoryList } from './features/repositories/RepositoryList';
 import { CardStudio, type CardSubject } from './features/card/CardStudio';
+import { EvidencePage } from './features/evidence/EvidencePage';
 import { FixPlan } from './features/fixes/FixPlan';
 import { ScoutingSection } from './features/scouting/ScoutingSection';
 import { useActivity } from './hooks/useActivity';
@@ -22,6 +23,7 @@ import { useRepoFilter } from './hooks/useRepoFilter';
 import { useScouting } from './hooks/useScouting';
 import { useSuggestions } from './hooks/useSuggestions';
 import { useTheme } from './hooks/useTheme';
+import { readView, setViewInUrl, type View } from './lib/evidence/url';
 import { exportData, shareProfile } from './lib/export';
 import { countHidden, filterRepos } from './lib/repos';
 import type { ProfileBundle } from './types';
@@ -40,6 +42,19 @@ function App() {
   const [scoutAttempt, setScoutAttempt] = useState(0);
   const scouting = useScouting(profile, filter, scoutAttempt);
   const [cardSubject, setCardSubject] = useState<CardSubject | null>(null);
+  const [view, setView] = useState<View>(readView);
+
+  useEffect(() => {
+    const onPop = () => setView(readView());
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  function changeView(next: View) {
+    setViewInUrl(next);
+    setView(next);
+    window.scrollTo({ top: 0 });
+  }
   const scores = useMemo(
     () =>
       scouting.status === 'ready' ? new Map(scouting.result.repos.map((score) => [score.name, score])) : undefined,
@@ -83,6 +98,45 @@ function App() {
   }
 
   const retryUsername = error?.retryUsername;
+
+  if (view === 'evidence') {
+    return (
+      <main id="main" className="mx-auto min-h-screen max-w-5xl px-4 py-8 sm:px-6 lg:py-12">
+        <OfflineBanner />
+        {error && (
+          <div className="mb-5">
+            <ErrorMessage onRetry={retryUsername ? () => void search(retryUsername) : undefined}>
+              {error.message}
+            </ErrorMessage>
+          </div>
+        )}
+        {loading && <ProfileSkeleton />}
+        {profile && scouting.status === 'ready' ? (
+          <EvidencePage
+            onBack={() => changeView('scout')}
+            repos={profile.repos}
+            result={scouting.result}
+            user={profile.user}
+          />
+        ) : (
+          profile && (
+            <ScoutingSection
+              onMakeCard={() => undefined}
+              onRetry={() => setScoutAttempt((n) => n + 1)}
+              state={scouting}
+              user={profile.user}
+            />
+          )
+        )}
+        {!profile && !loading && !error && (
+          <button className="button button-secondary" onClick={() => changeView('scout')} type="button">
+            Search for a profile
+          </button>
+        )}
+        <ApiFooter />
+      </main>
+    );
+  }
 
   return (
     <main id="main" className="mx-auto min-h-screen max-w-5xl px-4 py-8 sm:px-6 lg:py-12">
@@ -149,6 +203,7 @@ function App() {
             onShare={() => void handleShare(profile)}
           />
           <ScoutingSection
+            onEvidence={() => changeView('evidence')}
             onMakeCard={() => openCard({ kind: 'profile' })}
             onRetry={() => setScoutAttempt((n) => n + 1)}
             state={scouting}

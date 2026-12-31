@@ -14,6 +14,7 @@ The rating describes repo hygiene, not how good someone is as a developer.
 - Six attributes (quality, consistency, docs, shipping, range, impact) and an overall rating, with the formula shown in the app
 - A player card that tilts and flips, a radar chart of the attributes, and a year of weekly commits
 - See exactly which files earned each check, linked to GitHub
+- An evidence page (`?user=<login>&view=evidence`) where every number links to the files, workflow runs and commits behind it, ready to share or print to PDF
 - A fix plan ranked by how much each fix raises the rating, with one-click pull requests that add a licence or a CI workflow suited to the repo's build setup
 - Search GitHub users with username suggestions and recent searches
 - View profile details, repository statistics, and language breakdowns

@@ -9,9 +9,10 @@ interface ScoutingSectionProps {
   state: ScoutingState;
   onRetry: () => void;
   onMakeCard: () => void;
+  onEvidence?: () => void;
 }
 
-export function ScoutingSection({ user, state, onRetry, onMakeCard }: ScoutingSectionProps) {
+export function ScoutingSection({ user, state, onRetry, onMakeCard, onEvidence }: ScoutingSectionProps) {
   if (state.status === 'idle') return null;
   if (state.status === 'error') {
     return (
@@ -41,7 +42,7 @@ export function ScoutingSection({ user, state, onRetry, onMakeCard }: ScoutingSe
   return (
     <section aria-label="Scouting" className="mb-6 grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
       <PlayerCard onMakeCard={onMakeCard} result={state.result} user={user} />
-      <ScoutingReport result={state.result} />
+      <ScoutingReport onEvidence={onEvidence} result={state.result} />
     </section>
   );
 }
