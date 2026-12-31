@@ -15,6 +15,7 @@ import { RepositoryList } from './features/repositories/RepositoryList';
 import { CardStudio, type CardSubject } from './features/card/CardStudio';
 import { EvidencePage } from './features/evidence/EvidencePage';
 import { FixPlan } from './features/fixes/FixPlan';
+import { JobMatch } from './features/jobs/JobMatch';
 import { ScoutingSection } from './features/scouting/ScoutingSection';
 import { useActivity } from './hooks/useActivity';
 import { useComparison } from './hooks/useComparison';
@@ -211,6 +212,9 @@ function App() {
           />
           {scouting.status === 'ready' && (
             <FixPlan repos={profile.repos} result={scouting.result} user={profile.user} />
+          )}
+          {scouting.status === 'ready' && (
+            <JobMatch login={profile.user.login} repos={profile.repos} result={scouting.result} />
           )}
           {activityVisible && (
             <ActivityPanel events={activity?.events} error={activity?.error} loading={activity?.loading} />
