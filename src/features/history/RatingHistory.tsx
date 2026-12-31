@@ -1,4 +1,4 @@
-import { ChartLine } from '@phosphor-icons/react';
+import { GraphUp } from 'iconoir-react';
 import { useEffect, useRef, useState } from 'react';
 import { useToken } from '../../hooks/useApi';
 import { errorMessage, isAbortError } from '../../lib/api/errors';
@@ -73,7 +73,7 @@ export function RatingHistory({ login, repos, result }: RatingHistoryProps) {
       {state.status === 'idle' &&
         (token ? (
           <button className="button button-secondary mt-4" onClick={() => void load()} type="button">
-            <ChartLine size={18} /> Show rating history
+            <GraphUp /> Show rating history
           </button>
         ) : (
           <p className="mt-4 rounded-lg border border-line px-4 py-3 text-sm text-app">

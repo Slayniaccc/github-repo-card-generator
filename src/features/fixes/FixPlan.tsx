@@ -1,4 +1,4 @@
-import { ArrowSquareOut, CheckCircle, Copy, GitPullRequest } from '@phosphor-icons/react';
+import { CheckCircle, Copy, GitPullRequest, OpenNewWindow } from 'iconoir-react';
 import { useMemo, useState } from 'react';
 import { useToast } from '../../components/Toaster';
 import { useToken } from '../../hooks/useApi';
@@ -171,7 +171,7 @@ export function FixPlan({ user, repos, result }: FixPlanProps) {
                 </ul>
                 {canWrite && fileFixes.length > 1 && (
                   <button className="button button-secondary mt-3" onClick={() => void openAll(group)} type="button">
-                    <GitPullRequest size={18} /> Open all {fileFixes.length} pull requests
+                    <GitPullRequest /> Open all {fileFixes.length} pull requests
                   </button>
                 )}
               </details>
@@ -201,7 +201,7 @@ function FixRow({ fix, status, canWrite, onOpen, onCopy }: FixRowProps) {
         <span className="mr-auto font-medium text-app">{fix.repo}</span>
         {fix.manual && (
           <a className="button button-secondary" href={fix.manual.url} rel="noopener noreferrer" target="_blank">
-            <ArrowSquareOut size={16} /> Open on GitHub
+            <OpenNewWindow /> Open on GitHub
           </a>
         )}
         {fix.file && status?.state === 'done' && (
@@ -211,7 +211,7 @@ function FixRow({ fix, status, canWrite, onOpen, onCopy }: FixRowProps) {
             rel="noopener noreferrer"
             target="_blank"
           >
-            <CheckCircle size={16} /> Pull request #{status.number}
+            <CheckCircle /> Pull request #{status.number}
           </a>
         )}
         {fix.file && status?.state !== 'done' && canWrite && (
@@ -221,12 +221,12 @@ function FixRow({ fix, status, canWrite, onOpen, onCopy }: FixRowProps) {
             onClick={onOpen}
             type="button"
           >
-            <GitPullRequest size={16} /> {status?.state === 'working' ? 'Opening' : 'Open pull request'}
+            <GitPullRequest /> {status?.state === 'working' ? 'Opening' : 'Open pull request'}
           </button>
         )}
         {fix.file && !canWrite && (
           <button className="button button-secondary" onClick={onCopy} type="button">
-            <Copy size={16} /> Copy {fix.file.path}
+            <Copy /> Copy {fix.file.path}
           </button>
         )}
       </div>

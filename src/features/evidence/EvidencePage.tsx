@@ -1,4 +1,4 @@
-import { ArrowLeft, LinkSimple, Printer } from '@phosphor-icons/react';
+import { ArrowLeft, Link, Printer } from 'iconoir-react';
 import type { ReactNode } from 'react';
 import { useToast } from '../../components/Toaster';
 import { evidenceUrl } from '../../lib/evidence/url';
@@ -49,13 +49,13 @@ export function EvidencePage({ user, repos, result, onBack }: EvidencePageProps)
     <article className="evidence" aria-labelledby="evidence-title">
       <div className="no-print mb-6 flex flex-wrap gap-2">
         <button className="button button-secondary" onClick={onBack} type="button">
-          <ArrowLeft size={18} /> Back to Scouted
+          <ArrowLeft /> Back to Scouted
         </button>
         <button className="button button-secondary ml-auto" onClick={() => void copyLink()} type="button">
-          <LinkSimple size={18} /> Copy link
+          <Link /> Copy link
         </button>
         <button className="button button-secondary" onClick={() => window.print()} type="button">
-          <Printer size={18} /> Print or save as PDF
+          <Printer /> Print or save as PDF
         </button>
       </div>
 

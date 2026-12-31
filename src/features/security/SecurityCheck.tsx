@@ -1,4 +1,4 @@
-import { ArrowSquareOut, CheckCircle, Copy, GitPullRequest, ShieldCheck, Warning } from '@phosphor-icons/react';
+import { CheckCircle, Copy, GitPullRequest, OpenNewWindow, ShieldCheck, WarningTriangle } from 'iconoir-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '../../components/Toaster';
 import { useToken } from '../../hooks/useApi';
@@ -70,7 +70,7 @@ export function SecurityCheck({ user, repos, result }: SecurityCheckProps) {
       {exposed.length > 0 && (
         <div className="mt-4 rounded-lg border border-danger p-4" role="alert">
           <p className="flex items-center gap-2 font-medium text-heading">
-            <Warning className="text-danger" size={20} weight="fill" />
+            <WarningTriangle className="text-danger" />
             {exposed.length === 1 ? '1 file looks like a secret' : `${exposed.length} files look like secrets`}
           </p>
           <p className="mt-1 text-sm text-muted">
@@ -104,7 +104,7 @@ export function SecurityCheck({ user, repos, result }: SecurityCheckProps) {
 
       {state.status === 'idle' && (
         <button className="button button-secondary mt-4" onClick={() => void run()} type="button">
-          <ShieldCheck size={18} /> Check dependencies
+          <ShieldCheck /> Check dependencies
         </button>
       )}
       {state.status === 'loading' && (
@@ -158,7 +158,7 @@ function Report({ report, user, repos, result }: { report: SecurityReport } & Se
 
       {vulnerable.length === 0 && !report.advisoryError && (
         <p className="flex items-center gap-2 text-app">
-          <CheckCircle className="text-accent-strong" size={20} weight="fill" />
+          <CheckCircle className="text-accent-strong" />
           {checked
             ? 'No known advisories for the exact versions in your lockfiles.'
             : 'No lockfiles with exact versions to check (package-lock.json, or pinned requirements.txt).'}
@@ -227,7 +227,7 @@ function VulnerableRepo({ login, repo }: { login: string; repo: RepoSecurity }) 
         rel="noreferrer"
         target="_blank"
       >
-        Security tab on GitHub <ArrowSquareOut size={14} />
+        Security tab on GitHub <OpenNewWindow />
       </a>
     </details>
   );
@@ -298,7 +298,7 @@ function UpdateBots({ missing, user, repos, result }: { missing: RepoSecurity[] 
                   rel="noreferrer"
                   target="_blank"
                 >
-                  <CheckCircle size={16} /> PR #{status.number}
+                  <CheckCircle /> PR #{status.number}
                 </a>
               ) : canWrite ? (
                 <button
@@ -307,11 +307,11 @@ function UpdateBots({ missing, user, repos, result }: { missing: RepoSecurity[] 
                   onClick={() => void open(name, content)}
                   type="button"
                 >
-                  <GitPullRequest size={16} /> {status?.state === 'working' ? 'Opening' : 'Open PR'}
+                  <GitPullRequest /> {status?.state === 'working' ? 'Opening' : 'Open PR'}
                 </button>
               ) : (
                 <button className="button button-secondary" onClick={() => void copy(name, content)} type="button">
-                  <Copy size={16} /> Copy file
+                  <Copy /> Copy file
                 </button>
               )}
               {status?.state === 'error' && <span className="w-full text-danger">{status.message}</span>}

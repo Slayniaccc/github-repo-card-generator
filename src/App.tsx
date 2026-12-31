@@ -1,4 +1,4 @@
-import { ArrowsLeftRight } from '@phosphor-icons/react';
+import { DataTransferBoth } from 'iconoir-react';
 import { useEffect, useMemo, useState } from 'react';
 import { ApiFooter, OfflineBanner } from './components/ApiFooter';
 import { ErrorMessage } from './components/ErrorMessage';
@@ -176,7 +176,7 @@ function App() {
           }}
           type="button"
         >
-          <ArrowsLeftRight size={17} />
+          <DataTransferBoth />
           {showCompare ? 'Hide profile comparison' : 'Compare two profiles'}
         </button>
       </div>

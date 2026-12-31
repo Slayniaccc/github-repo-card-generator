@@ -1,4 +1,4 @@
-import { Moon, Sun } from '@phosphor-icons/react';
+import { HalfMoon, SunLight } from 'iconoir-react';
 import type { Theme } from '../types';
 import { TokenSettings } from './TokenSettings';
 
@@ -18,7 +18,7 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
           onClick={onToggleTheme}
           type="button"
         >
-          {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+          {theme === 'dark' ? <SunLight /> : <HalfMoon />}
         </button>
       </div>
       <h1 className="num pr-28 text-5xl text-heading sm:pr-0 sm:text-6xl">Scouted</h1>

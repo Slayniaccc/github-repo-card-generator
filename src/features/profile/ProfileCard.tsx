@@ -1,15 +1,15 @@
 import {
-  Buildings,
-  ClockCounterClockwise,
+  Building,
+  ClockRotateRight,
   Code,
-  DownloadSimple,
-  GithubLogo,
-  Image,
+  Download,
+  Github,
+  Group,
   MapPin,
-  ShareNetwork,
+  MediaImage,
+  ShareAndroid,
   User,
-  Users,
-} from '@phosphor-icons/react';
+} from 'iconoir-react';
 import { formatNumber } from '../../lib/format';
 import type { ProfileBundle } from '../../types';
 import { Stat } from '../../components/Stat';
@@ -38,28 +38,28 @@ export function ProfileCard({ profile, onActivity, onDownloadCard, onExport, onS
       <p className="mx-auto mt-4 max-w-2xl text-pretty text-app">{user.bio || 'No bio available'}</p>
 
       <div className="my-6 flex flex-wrap justify-center gap-3">
-        <Stat icon={<Users size={17} />} value={formatNumber(user.followers)} label="followers" />
-        <Stat icon={<User size={17} />} value={formatNumber(user.following)} label="following" />
-        <Stat icon={<Code size={17} />} value={formatNumber(user.public_repos)} label="repos" />
-        {user.location && <Stat icon={<MapPin size={17} />} value={user.location} />}
-        {user.company && <Stat icon={<Buildings size={17} />} value={user.company} />}
+        <Stat icon={<Group />} value={formatNumber(user.followers)} label="followers" />
+        <Stat icon={<User />} value={formatNumber(user.following)} label="following" />
+        <Stat icon={<Code />} value={formatNumber(user.public_repos)} label="repos" />
+        {user.location && <Stat icon={<MapPin />} value={user.location} />}
+        {user.company && <Stat icon={<Building />} value={user.company} />}
       </div>
 
       <div className="flex flex-wrap justify-center gap-2.5">
         <a className="button button-primary" href={user.html_url} target="_blank" rel="noopener noreferrer">
-          <GithubLogo size={18} /> View GitHub Profile
+          <Github /> View GitHub Profile
         </a>
         <button className="button button-secondary" onClick={onExport} type="button">
-          <DownloadSimple size={18} /> Export JSON
+          <Download /> Export JSON
         </button>
         <button className="button button-secondary" onClick={onShare} type="button">
-          <ShareNetwork size={18} /> Share
+          <ShareAndroid /> Share
         </button>
         <button className="button button-secondary" onClick={onDownloadCard} type="button">
-          <Image size={18} /> Make card
+          <MediaImage /> Make card
         </button>
         <button className="button button-secondary" onClick={onActivity} type="button">
-          <ClockCounterClockwise size={18} /> Recent Activity
+          <ClockRotateRight /> Recent Activity
         </button>
       </div>
     </section>

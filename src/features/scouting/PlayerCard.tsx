@@ -1,4 +1,4 @@
-import { ArrowsClockwise, IdentificationBadge } from '@phosphor-icons/react';
+import { Refresh, Shirt } from 'iconoir-react';
 import { useRef, useState, type PointerEvent } from 'react';
 import { ATTRIBUTE_INFO, ATTRIBUTE_ORDER, initialsFor, languageCode, topLanguage } from '../../shared/scouting';
 import type { ScoutingResult } from '../../lib/scouting/fetchScouting';
@@ -85,7 +85,7 @@ export function PlayerCard({ user, result, onMakeCard }: PlayerCardProps) {
       </div>
       <div className="grid grid-cols-2 gap-2">
         <button className="button button-primary" onClick={onMakeCard} type="button">
-          <IdentificationBadge size={18} /> Make card
+          <Shirt /> Make card
         </button>
         <button
           aria-pressed={flipped}
@@ -93,7 +93,7 @@ export function PlayerCard({ user, result, onMakeCard }: PlayerCardProps) {
           onClick={() => setFlipped((value) => !value)}
           type="button"
         >
-          <ArrowsClockwise size={18} /> {flipped ? 'Ratings' : 'Best repos'}
+          <Refresh /> {flipped ? 'Ratings' : 'Best repos'}
         </button>
       </div>
     </div>

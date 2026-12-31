@@ -1,4 +1,4 @@
-import { CheckCircle, Circle, CircleHalf } from '@phosphor-icons/react';
+import { CheckCircle, Circle, HalfMoon } from 'iconoir-react';
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { errorMessage } from '../../lib/api/errors';
 import { fetchRepoEvidence } from '../../lib/jobs/fetchEvidence';
@@ -20,7 +20,7 @@ interface JobMatchProps {
 
 const STRENGTH = {
   proven: { label: 'Shown', icon: CheckCircle, tone: 'text-app' },
-  some: { label: 'Some evidence', icon: CircleHalf, tone: 'text-app' },
+  some: { label: 'Some evidence', icon: HalfMoon, tone: 'text-app' },
   gap: { label: 'Not shown', icon: Circle, tone: 'text-muted' },
 } as const;
 
@@ -128,12 +128,7 @@ function Requirement({ item }: { item: SkillMatch }) {
   const tested = item.repos.filter((repo) => repo.tested).length;
   return (
     <li className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3 border-t border-line pt-2">
-      <Icon
-        aria-hidden="true"
-        className={`mt-0.5 ${tone}`}
-        size={20}
-        weight={item.strength === 'proven' ? 'fill' : 'regular'}
-      />
+      <Icon aria-hidden="true" className={`mt-0.5 ${tone}`} />
       <div>
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span className="font-medium text-heading">{item.skill.label}</span>

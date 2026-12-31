@@ -1,4 +1,4 @@
-import { Code, GitBranch, Star, Trophy } from '@phosphor-icons/react';
+import { Code, GitFork, Star, Trophy } from 'iconoir-react';
 import { analyzeRepos, formatNumber } from '../../lib/format';
 import { LANGUAGE_COLORS } from '../../lib/github';
 import type { GitHubRepo } from '../../types';
@@ -22,12 +22,10 @@ export function RepositoryAnalysis({ repos, languageBytes }: RepositoryAnalysisP
     <section className="card mb-6 p-5 sm:p-6" aria-label="Repository analysis">
       <h2 className="mb-5 text-xl font-medium text-heading">Languages and totals</h2>
       <div className="flex flex-wrap justify-center gap-3">
-        <Stat icon={<Star size={17} weight="fill" />} value={formatNumber(analysis.totalStars)} label="total stars" />
-        <Stat icon={<GitBranch size={17} />} value={formatNumber(analysis.totalForks)} label="total forks" />
-        {topLanguage && <Stat icon={<Code size={17} />} value={topLanguage[0]} label="most used" />}
-        {analysis.mostPopular && (
-          <Stat icon={<Trophy size={17} />} value={analysis.mostPopular.name} label="top repo" />
-        )}
+        <Stat icon={<Star />} value={formatNumber(analysis.totalStars)} label="total stars" />
+        <Stat icon={<GitFork />} value={formatNumber(analysis.totalForks)} label="total forks" />
+        {topLanguage && <Stat icon={<Code />} value={topLanguage[0]} label="most used" />}
+        {analysis.mostPopular && <Stat icon={<Trophy />} value={analysis.mostPopular.name} label="top repo" />}
       </div>
 
       {languageTotal > 0 && (

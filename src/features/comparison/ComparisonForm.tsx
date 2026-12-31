@@ -1,4 +1,5 @@
-import { ArrowsLeftRight, LinkSimple, SpinnerGap } from '@phosphor-icons/react';
+import { DataTransferBoth, Link } from 'iconoir-react';
+import { Spinner } from '../../components/Spinner';
 import type { FormEvent } from 'react';
 import { ErrorMessage } from '../../components/ErrorMessage';
 import { useToast } from '../../components/Toaster';
@@ -58,7 +59,7 @@ export function ComparisonForm({ names, onNamesChange, onSubmit, error, loading,
           );
         })}
         <button className="button button-primary" disabled={loading} type="submit">
-          {loading ? <SpinnerGap className="animate-spin" size={18} /> : <ArrowsLeftRight size={18} />}
+          {loading ? <Spinner /> : <DataTransferBoth />}
           Compare
         </button>
       </form>
@@ -77,7 +78,7 @@ export function ComparisonForm({ names, onNamesChange, onSubmit, error, loading,
               onClick={() => void copyLink([profiles[0].user.login, profiles[1].user.login])}
               type="button"
             >
-              <LinkSimple size={18} /> Copy comparison link
+              <Link /> Copy comparison link
             </button>
           </div>
           <ProfileComparison profiles={profiles} />

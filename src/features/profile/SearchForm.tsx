@@ -1,4 +1,5 @@
-import { ArrowRight, MagnifyingGlass, SpinnerGap } from '@phosphor-icons/react';
+import { ArrowRight, Search } from 'iconoir-react';
+import { Spinner } from '../../components/Spinner';
 import { useEffect, useRef } from 'react';
 
 interface SearchFormProps {
@@ -35,7 +36,7 @@ export function SearchForm({ username, onUsernameChange, onSearch, loading, sugg
         GitHub username
       </label>
       <div className="flex items-center gap-2 rounded-full border-2 border-line bg-surface p-1.5 shadow-lg transition focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/20">
-        <MagnifyingGlass className="ml-3 shrink-0 text-muted" size={20} aria-hidden="true" />
+        <Search className="ml-3 shrink-0 text-muted" aria-hidden="true" />
         <input
           ref={searchInput}
           autoComplete="username"
@@ -52,7 +53,7 @@ export function SearchForm({ username, onUsernameChange, onSearch, loading, sugg
           ))}
         </datalist>
         <button className="button button-primary shrink-0" disabled={loading} type="submit">
-          {loading ? <SpinnerGap className="animate-spin" size={18} /> : <ArrowRight size={18} />}
+          {loading ? <Spinner /> : <ArrowRight />}
           <span>{loading ? 'Searching...' : 'Search'}</span>
         </button>
       </div>

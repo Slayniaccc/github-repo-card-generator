@@ -1,15 +1,15 @@
 import {
-  ArrowSquareOut,
-  Book,
-  CaretDown,
   Check,
   Clock,
-  GitBranch,
-  IdentificationBadge,
-  MagnifyingGlass,
+  GitFork,
   Minus,
+  NavArrowDown,
+  OpenNewWindow,
+  Repository,
+  Search,
+  Shirt,
   Star,
-} from '@phosphor-icons/react';
+} from 'iconoir-react';
 import { useEffect, useMemo, useState } from 'react';
 import { CONFIG, LANGUAGE_COLORS } from '../../lib/github';
 import { formatDate, formatNumber } from '../../lib/format';
@@ -123,7 +123,7 @@ export function RepositoryList({
             </label>
           </fieldset>
           <div className="search-control">
-            <MagnifyingGlass aria-hidden="true" className="text-muted" size={16} />
+            <Search aria-hidden="true" className="text-muted" />
             <label className="sr-only" htmlFor="repoSearch">
               Search repositories
             </label>
@@ -160,10 +160,7 @@ export function RepositoryList({
                     </option>
                   ))}
                 </select>
-                <CaretDown
-                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
-                  size={14}
-                />
+                <NavArrowDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
               </div>
 
               <label className="sr-only" htmlFor="repoSort">
@@ -184,10 +181,7 @@ export function RepositoryList({
                   <option value="stars">Most stars</option>
                   <option value="forks">Most forks</option>
                 </select>
-                <CaretDown
-                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
-                  size={14}
-                />
+                <NavArrowDown className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted" />
               </div>
             </div>
           )}
@@ -249,7 +243,7 @@ export function RepositoryList({
                 </div>
                 <div className="min-w-0">
                   <h3 className="flex flex-wrap items-center gap-x-2 text-lg font-medium text-link [overflow-wrap:anywhere]">
-                    <Book className="shrink-0" size={18} />
+                    <Repository className="shrink-0" />
                     {repo.name}
                     {repo.fork && <span className="repo-badge">Fork</span>}
                     {repo.archived && <span className="repo-badge">Archived</span>}
@@ -260,9 +254,9 @@ export function RepositoryList({
                       {CHECK_ORDER.filter((key) => key !== 'recent').map((key) => (
                         <li className={scored.checks[key] ? 'text-app' : 'text-muted'} key={key}>
                           {scored.checks[key] ? (
-                            <Check aria-hidden="true" className="mr-1 inline" size={14} />
+                            <Check aria-hidden="true" className="mr-1 inline" />
                           ) : (
-                            <Minus aria-hidden="true" className="mr-1 inline" size={14} />
+                            <Minus aria-hidden="true" className="mr-1 inline" />
                           )}
                           {scored.checks[key] ? CHECK_INFO[key].label : CHECK_INFO[key].missing}
                         </li>
@@ -278,18 +272,18 @@ export function RepositoryList({
                     )}
                     {repo.stargazers_count > 0 && (
                       <span className="inline-flex items-center gap-1">
-                        <Star size={14} weight="fill" className="text-yellow-400" />
+                        <Star />
                         {formatNumber(repo.stargazers_count)}
                       </span>
                     )}
                     {repo.forks_count > 0 && (
                       <span className="inline-flex items-center gap-1">
-                        <GitBranch size={14} />
+                        <GitFork />
                         {formatNumber(repo.forks_count)}
                       </span>
                     )}
                     <span className="inline-flex items-center gap-1">
-                      <Clock size={14} />
+                      <Clock />
                       Pushed {formatDate(repo.pushed_at).toLowerCase()}
                     </span>
                   </div>
@@ -303,7 +297,7 @@ export function RepositoryList({
                       onClick={() => onMakeCard(repo)}
                       type="button"
                     >
-                      <IdentificationBadge size={18} />
+                      <Shirt />
                     </button>
                   )}
                   <a
@@ -313,7 +307,7 @@ export function RepositoryList({
                     rel="noopener noreferrer"
                     target="_blank"
                   >
-                    <ArrowSquareOut size={18} />
+                    <OpenNewWindow />
                   </a>
                 </div>
               </article>

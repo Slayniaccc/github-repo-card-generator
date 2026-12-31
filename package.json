@@ -21,7 +21,7 @@
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^6.0.2",
-    "@phosphor-icons/react": "^2.1.10",
+    "iconoir-react": "^7.12.2",
     "idb-keyval": "^6.3.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"

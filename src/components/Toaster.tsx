@@ -1,4 +1,4 @@
-import { X } from '@phosphor-icons/react';
+import { Xmark } from 'iconoir-react';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
 type Tone = 'success' | 'error' | 'info';
@@ -59,7 +59,7 @@ function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number)
     >
       <span>{toast.message}</span>
       <button aria-label="Dismiss" className="toast-close" onClick={() => onDismiss(toast.id)} type="button">
-        <X size={16} />
+        <Xmark />
       </button>
     </div>
   );

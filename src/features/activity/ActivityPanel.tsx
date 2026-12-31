@@ -1,4 +1,4 @@
-import { GitBranch, Star } from '@phosphor-icons/react';
+import { GitFork, Star } from 'iconoir-react';
 import type { ReactNode } from 'react';
 import { formatDate } from '../../lib/format';
 import type { GitHubEvent } from '../../types';
@@ -40,7 +40,7 @@ function describeEvent(event: GitHubEvent): EventDescription {
       .replace(/Event$/, '')
       .replace(/([a-z])([A-Z])/g, '$1 $2')
       .toLowerCase();
-  const icon = event.type === 'WatchEvent' ? <Star size={16} weight="fill" /> : <GitBranch size={16} />;
+  const icon = event.type === 'WatchEvent' ? <Star /> : <GitFork />;
 
   return { icon, verb };
 }

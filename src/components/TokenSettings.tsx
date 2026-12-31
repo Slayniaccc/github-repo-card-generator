@@ -1,4 +1,4 @@
-import { Key } from '@phosphor-icons/react';
+import { Key } from 'iconoir-react';
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { githubRequest } from '../lib/api/client';
 import { errorMessage } from '../lib/api/errors';
@@ -58,7 +58,7 @@ export function TokenSettings() {
         }}
         type="button"
       >
-        <Key size={20} weight={token ? 'fill' : 'regular'} />
+        <Key />
       </button>
       <dialog aria-labelledby={`${inputId}-title`} className="sheet" ref={dialog}>
         <form className="grid gap-4 p-6" onSubmit={(event) => void save(event)}>

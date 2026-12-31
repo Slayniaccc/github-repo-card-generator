@@ -1,4 +1,4 @@
-import { Copy, DownloadSimple, X } from '@phosphor-icons/react';
+import { Copy, Download, Xmark } from 'iconoir-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '../../components/Toaster';
 import { embedMarkdown, embedOrigin, embedUrl } from '../../lib/card/embed';
@@ -177,7 +177,7 @@ export function CardStudio({ subject, user, result, onClose }: CardStudioProps) 
           onClick={() => dialog.current?.close()}
           type="button"
         >
-          <X size={18} />
+          <Xmark />
         </button>
       </div>
       <div className="grid gap-6 p-5 md:grid-cols-[minmax(0,1fr)_14rem]">
@@ -254,7 +254,7 @@ export function CardStudio({ subject, user, result, onClose }: CardStudioProps) 
                 value={embed}
               />
               <button className="button button-secondary" onClick={() => void copyEmbed()} type="button">
-                <Copy size={18} /> Copy
+                <Copy /> Copy
               </button>
             </div>
           </>
@@ -271,11 +271,11 @@ export function CardStudio({ subject, user, result, onClose }: CardStudioProps) 
         </button>
         {canCopyImages() && (
           <button className="button button-secondary" onClick={() => void copy()} type="button">
-            <Copy size={18} /> Copy image
+            <Copy /> Copy image
           </button>
         )}
         <button className="button button-primary" onClick={() => void download()} type="button">
-          <DownloadSimple size={18} /> Download PNG
+          <Download /> Download PNG
         </button>
       </div>
     </dialog>
