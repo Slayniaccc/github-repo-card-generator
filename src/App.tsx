@@ -39,7 +39,7 @@ function App() {
   const suggestions = useSuggestions(username);
   const { filter, updateFilter } = useRepoFilter();
   const comparison = useComparison(filter);
-  const [showCompare, setShowCompare] = useState(false);
+  const [showCompare, setShowCompare] = useState(comparison.linked);
   const visibleRepos = useMemo(() => (profile ? filterRepos(profile.repos, filter) : []), [profile, filter]);
   const hiddenRepos = useMemo(() => countHidden(profile?.repos ?? [], filter), [profile, filter]);
   const [scoutAttempt, setScoutAttempt] = useState(0);
@@ -169,7 +169,8 @@ function App() {
           className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-muted transition hover:bg-soft hover:text-heading focus-visible:outline-2 focus-visible:outline-accent"
           onClick={() => {
             setShowCompare((visible) => !visible);
-            if (!showCompare) {
+            if (showCompare) comparison.clear();
+            else {
               window.setTimeout(() => document.getElementById('compareUsernameA')?.focus(), 0);
             }
           }}

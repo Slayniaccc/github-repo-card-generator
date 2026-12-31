@@ -1,6 +1,8 @@
-import { ArrowsLeftRight, SpinnerGap } from '@phosphor-icons/react';
+import { ArrowsLeftRight, LinkSimple, SpinnerGap } from '@phosphor-icons/react';
 import type { FormEvent } from 'react';
 import { ErrorMessage } from '../../components/ErrorMessage';
+import { useToast } from '../../components/Toaster';
+import { compareUrl } from '../../lib/compareUrl';
 import { ProfileComparison } from './ProfileComparison';
 import type { ComparisonBundle } from '../../types';
 
@@ -14,6 +16,17 @@ interface ComparisonFormProps {
 }
 
 export function ComparisonForm({ names, onNamesChange, onSubmit, error, loading, profiles }: ComparisonFormProps) {
+  const toast = useToast();
+
+  async function copyLink(logins: [string, string]) {
+    try {
+      await navigator.clipboard.writeText(compareUrl(logins));
+      toast('Comparison link copied');
+    } catch {
+      toast('Your browser blocked copying. The address bar has the same link.', 'error');
+    }
+  }
+
   return (
     <section className="mb-6" aria-label="Compare profiles">
       <form className="flex flex-wrap items-center justify-center gap-3" onSubmit={onSubmit}>
@@ -56,7 +69,20 @@ export function ComparisonForm({ names, onNamesChange, onSubmit, error, loading,
         </div>
       )}
       {loading && <div className="mt-4 text-center text-sm text-muted">Loading comparison...</div>}
-      {profiles && <ProfileComparison profiles={profiles} />}
+      {profiles && (
+        <>
+          <div className="mt-4 text-center">
+            <button
+              className="button button-secondary"
+              onClick={() => void copyLink([profiles[0].user.login, profiles[1].user.login])}
+              type="button"
+            >
+              <LinkSimple size={18} /> Copy comparison link
+            </button>
+          </div>
+          <ProfileComparison profiles={profiles} />
+        </>
+      )}
     </section>
   );
 }
