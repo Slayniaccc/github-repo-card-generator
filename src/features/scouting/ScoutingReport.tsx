@@ -1,19 +1,9 @@
-import { useState } from 'react';
 import { TOKEN_HELP_URL } from '../../components/TokenSettings';
 import type { ScoutingResult } from '../../lib/scouting/fetchScouting';
-import {
-  ATTRIBUTE_INFO,
-  ATTRIBUTE_ORDER,
-  CHECK_INFO,
-  CHECK_ORDER,
-  SCOUTING_RULES,
-  type AttributeKey,
-} from '../../shared/scouting';
+import { ATTRIBUTE_INFO, ATTRIBUTE_ORDER, CHECK_INFO, CHECK_ORDER, SCOUTING_RULES } from '../../shared/scouting';
 import { ActivityStrip } from './ActivityStrip';
-import { AttributeRadar } from './AttributeRadar';
 
 export function ScoutingReport({ result, onEvidence }: { result: ScoutingResult; onEvidence?: () => void }) {
-  const [active, setActive] = useState<AttributeKey | null>(null);
   const strongest = ATTRIBUTE_ORDER.reduce((best, key) =>
     result.attributes[key] > result.attributes[best] ? key : best,
   );
@@ -22,7 +12,7 @@ export function ScoutingReport({ result, onEvidence }: { result: ScoutingResult;
     <section aria-labelledby="report-title" className="card p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="section-title" id="report-title">
-          Scouting report
+          Rating
         </h2>
         <span className="text-sm text-muted">
           {result.rated} of {result.eligible} repos rated
@@ -38,25 +28,18 @@ export function ScoutingReport({ result, onEvidence }: { result: ScoutingResult;
       </div>
       <p className="mt-2 text-app">{result.summary}</p>
 
-      <div className="mt-5 grid items-center gap-6 sm:grid-cols-[240px_minmax(0,1fr)]">
-        <AttributeRadar active={active} attributes={result.attributes} onActivate={setActive} />
-        <ul className="grid">
-          {ATTRIBUTE_ORDER.map((key) => (
-            <li
-              className={`attribute-row ${active === key ? 'is-active' : ''}`}
-              key={key}
-              onMouseEnter={() => setActive(key)}
-              onMouseLeave={() => setActive(null)}
-            >
-              <span>{ATTRIBUTE_INFO[key].label}</span>
-              <span className="num text-right text-2xl text-heading">{result.attributes[key]}</span>
-              <span className="attribute-track" aria-hidden="true">
-                <span className={key === strongest ? 'is-lead' : ''} style={{ width: `${result.attributes[key]}%` }} />
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <ul className="mt-5 grid">
+        {ATTRIBUTE_ORDER.map((key) => (
+          <li className="attribute-row" key={key}>
+            <span className="text-heading">{ATTRIBUTE_INFO[key].label}</span>
+            <span className="num text-right text-2xl text-heading">{result.attributes[key]}</span>
+            <span className="attribute-track" aria-hidden="true">
+              <span className={key === strongest ? 'is-lead' : ''} style={{ width: `${result.attributes[key]}%` }} />
+            </span>
+            <span className="attribute-explains">{ATTRIBUTE_INFO[key].explains}</span>
+          </li>
+        ))}
+      </ul>
 
       {result.weeklyCommits ? (
         <ActivityStrip weeks={result.weeklyCommits} />
