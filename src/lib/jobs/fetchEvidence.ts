@@ -2,6 +2,7 @@ import { MANIFESTS, parseManifest, type Manifest } from '../../shared/jobs/manif
 import type { RepoEvidence } from '../../shared/jobs/match';
 import type { GitHubRepo } from '../../types';
 import { githubFetch, mapWithConcurrency } from '../api/client';
+import { GitHubError } from '../api/errors';
 import type { ScoutingResult } from '../scouting/fetchScouting';
 
 /** Reads the build files of each rated repo (one request per file, cached) and gathers what the matcher needs. */
@@ -29,7 +30,11 @@ export async function fetchRepoEvidence(
             },
           )
             .then((text) => parseManifest(file, text))
-            .catch(() => [] as string[]),
+            .catch((reason: unknown) => {
+              // Only a missing file means "no dependencies": a rate limit would look like a skill gap.
+              if (reason instanceof GitHubError && reason.kind === 'not-found') return [] as string[];
+              throw reason;
+            }),
         ),
       )
     ).flat();

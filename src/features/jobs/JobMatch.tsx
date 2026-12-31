@@ -2,7 +2,7 @@ import { Link, OpenNewWindow } from 'iconoir-react';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useToast } from '../../components/Toaster';
 import { evidenceUrl, type Role } from '../../lib/evidence/url';
-import { errorMessage } from '../../lib/api/errors';
+import { errorMessage, isAbortError } from '../../lib/api/errors';
 import { fetchRepoEvidence } from '../../lib/jobs/fetchEvidence';
 import type { ScoutingResult } from '../../lib/scouting/fetchScouting';
 import { matchJob, type JobMatch as Match } from '../../shared/jobs/match';
@@ -47,30 +47,29 @@ export function JobMatch({ login, repos, result, initialAd = '', onOpenEvidence 
       return;
     }
     controller.current?.abort();
-    controller.current = new AbortController();
+    const current = new AbortController();
+    controller.current = current;
     setBusy(true);
     setError('');
     try {
-      const evidence = await fetchRepoEvidence(login, repos, result, controller.current.signal);
+      const evidence = await fetchRepoEvidence(login, repos, result, current.signal);
       const next = matchJob(text, evidence);
       if (next.requirements.length === 0)
         setError('No technical skills found in that text. Paste the full description.');
       setMatch(next);
     } catch (reason) {
+      if (isAbortError(reason)) return;
       setError(errorMessage(reason, 'Could not read the repos.'));
     } finally {
-      setBusy(false);
+      if (controller.current === current) setBusy(false);
     }
   }
 
-  const ran = useRef(false);
   useEffect(() => {
-    if (ran.current || initialAd.trim().length < 20) return;
-    ran.current = true;
-    void run(initialAd);
+    if (initialAd.trim().length >= 20) void run(initialAd);
+    return () => controller.current?.abort();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the ad from the first screen
   }, []);
-  useEffect(() => () => controller.current?.abort(), []);
 
   return (
     <section aria-labelledby="job-title" className="card p-5 sm:p-6">

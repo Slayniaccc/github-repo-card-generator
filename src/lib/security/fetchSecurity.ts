@@ -1,6 +1,7 @@
 import { parsePackageLock, parseRequirementsPins, type PinnedPackage } from '../../shared/security/lockfiles';
 import type { RiskyPath } from '../../shared/security/paths';
 import { githubFetch, mapWithConcurrency } from '../api/client';
+import { GitHubError } from '../api/errors';
 import type { ScoutingResult } from '../scouting/fetchScouting';
 import { checkPackages, type VulnerablePackage } from './osv';
 
@@ -40,7 +41,9 @@ export async function fetchSecurity(
         { signal, accept: 'application/vnd.github.raw+json', raw: true },
       );
       return { lockfile: source.file, packages: source.parse(text) };
-    } catch {
+    } catch (reason) {
+      // Anything but a missing file has to surface: an unread lockfile must not look like a clean one.
+      if (!(reason instanceof GitHubError && reason.kind === 'not-found')) throw reason;
       return { lockfile: null, packages: [] as PinnedPackage[] };
     }
   });
