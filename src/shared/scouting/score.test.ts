@@ -12,7 +12,15 @@ import {
 } from './score';
 
 const now = new Date('2026-12-30T00:00:00Z');
-const empty: RepoSignals = { tests: [], ci: [], licence: null, readme: null, deploy: [], partlyChecked: false };
+const empty: RepoSignals = {
+  tests: [],
+  ci: [],
+  licence: null,
+  readme: null,
+  deploy: [],
+  partlyChecked: false,
+  stack: null,
+};
 const full: RepoSignals = {
   tests: ['a.test.ts'],
   ci: ['.github/workflows/ci.yml'],
@@ -20,6 +28,7 @@ const full: RepoSignals = {
   readme: { path: 'README.md', size: 2000 },
   deploy: ['vercel.json'],
   partlyChecked: false,
+  stack: null,
 };
 const meta = {
   name: 'r',

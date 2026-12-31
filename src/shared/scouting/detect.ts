@@ -5,6 +5,12 @@ export interface TreeEntry {
   type?: string;
 }
 
+export type Stack =
+  | { kind: 'node'; packageManager: 'npm' | 'yarn' | 'pnpm'; hasLockfile: boolean }
+  | { kind: 'maven' }
+  | { kind: 'gradle' }
+  | { kind: 'python'; requirements: boolean; pyproject: boolean };
+
 export interface RepoSignals {
   tests: string[];
   ci: string[];
@@ -13,6 +19,8 @@ export interface RepoSignals {
   deploy: string[];
   /** True when GitHub cut the tree short, so some files weren't seen. */
   partlyChecked: boolean;
+  /** The build setup at the repo root, used to pick a CI template. */
+  stack: Stack | null;
 }
 
 const TEST_PATTERNS = [
@@ -33,6 +41,24 @@ export function isTestPath(path: string): boolean {
   return !IGNORED.test(path) && TEST_PATTERNS.some((pattern) => pattern.test(path));
 }
 
+export function detectStack(rootFiles: Set<string>): Stack | null {
+  if (rootFiles.has('package.json')) {
+    if (rootFiles.has('pnpm-lock.yaml')) return { kind: 'node', packageManager: 'pnpm', hasLockfile: true };
+    if (rootFiles.has('yarn.lock')) return { kind: 'node', packageManager: 'yarn', hasLockfile: true };
+    return { kind: 'node', packageManager: 'npm', hasLockfile: rootFiles.has('package-lock.json') };
+  }
+  if (rootFiles.has('pom.xml')) return { kind: 'maven' };
+  if (rootFiles.has('build.gradle') || rootFiles.has('build.gradle.kts')) return { kind: 'gradle' };
+  if (rootFiles.has('requirements.txt') || rootFiles.has('pyproject.toml')) {
+    return {
+      kind: 'python',
+      requirements: rootFiles.has('requirements.txt'),
+      pyproject: rootFiles.has('pyproject.toml'),
+    };
+  }
+  return null;
+}
+
 export function detectSignals(tree: TreeEntry[], meta: { hasLicence: boolean; truncated?: boolean }): RepoSignals {
   const files = tree.filter((entry) => entry.type === undefined || entry.type === 'blob');
   const readme = files.find((entry) => README_PATTERN.test(entry.path));
@@ -46,5 +72,6 @@ export function detectSignals(tree: TreeEntry[], meta: { hasLicence: boolean; tr
       .filter((entry) => DEPLOY_FILES.test(entry.path) || DEPLOY_WORKFLOW.test(entry.path))
       .map((entry) => entry.path),
     partlyChecked: Boolean(meta.truncated),
+    stack: detectStack(new Set(files.filter((entry) => !entry.path.includes('/')).map((entry) => entry.path))),
   };
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { detectSignals, isTestPath } from './detect';
+import { detectSignals, detectStack, isTestPath } from './detect';
 
 describe('isTestPath', () => {
   it.each([
@@ -38,6 +38,7 @@ describe('detectSignals', () => {
       readme: { path: 'README.md', size: 1200 },
       deploy: ['.github/workflows/deploy-pages.yml'],
       partlyChecked: false,
+      stack: null,
     });
   });
 
@@ -47,5 +48,23 @@ describe('detectSignals', () => {
 
   it('marks a truncated tree as partly checked', () => {
     expect(detectSignals([], { hasLicence: false, truncated: true }).partlyChecked).toBe(true);
+  });
+});
+
+describe('detectStack', () => {
+  it.each([
+    [['package.json', 'pnpm-lock.yaml'], { kind: 'node', packageManager: 'pnpm', hasLockfile: true }],
+    [['package.json', 'package-lock.json'], { kind: 'node', packageManager: 'npm', hasLockfile: true }],
+    [['package.json'], { kind: 'node', packageManager: 'npm', hasLockfile: false }],
+    [['pom.xml'], { kind: 'maven' }],
+    [['build.gradle.kts'], { kind: 'gradle' }],
+    [['pyproject.toml'], { kind: 'python', requirements: false, pyproject: true }],
+    [['README.md'], null],
+  ])('%o', (files, expected) => {
+    expect(detectStack(new Set(files))).toEqual(expected);
+  });
+
+  it('only looks at the repo root', () => {
+    expect(detectSignals([{ path: 'web/package.json', size: 1 }], { hasLicence: false }).stack).toBeNull();
   });
 });

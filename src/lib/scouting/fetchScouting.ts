@@ -32,6 +32,8 @@ export interface ScoutingResult {
   /** Why fewer repos were rated than were eligible, if they were. */
   limitedBy: 'no-token' | 'low-quota' | null;
   ratedAt: string;
+  stars: number;
+  forks: number;
 }
 
 export interface ScoutingOptions {
@@ -158,13 +160,9 @@ export async function scoutProfile(
     ? null
     : Array.from({ length: 52 }, (_, week) => activeRepos.reduce((sum, { weeks }) => sum + (weeks?.[week] ?? 0), 0));
   const scores = perRepo.map(({ score }) => score);
-  const attributes = computeAttributes({
-    repos: scores,
-    weeklyCommits,
-    languageBytes,
-    stars: eligible.reduce((sum, repo) => sum + repo.stargazers_count, 0),
-    forks: eligible.reduce((sum, repo) => sum + repo.forks_count, 0),
-  });
+  const stars = eligible.reduce((sum, repo) => sum + repo.stargazers_count, 0);
+  const forks = eligible.reduce((sum, repo) => sum + repo.forks_count, 0);
+  const attributes = computeAttributes({ repos: scores, weeklyCommits, languageBytes, stars, forks });
   const labels = Object.fromEntries(Object.entries(ATTRIBUTE_INFO).map(([key, info]) => [key, info.label])) as Record<
     keyof Attributes,
     string
@@ -183,5 +181,7 @@ export async function scoutProfile(
     partlyChecked: scores.filter((score) => score.signals.partlyChecked).map((score) => score.name),
     limitedBy: chosen.length < eligible.length ? limitedBy : null,
     ratedAt: now.toISOString(),
+    stars,
+    forks,
   };
 }
