@@ -106,6 +106,16 @@ describe('templates', () => {
     expect(workflow).toContain('actions/checkout@v4');
   });
 
+  it('writes workflows that pass on repos missing a lockfile, scripts or tests', () => {
+    expect(ciWorkflow({ kind: 'node', packageManager: 'npm', hasLockfile: false })).not.toContain('cache:');
+    expect(ciWorkflow({ kind: 'node', packageManager: 'yarn', hasLockfile: true })).toContain('cache: yarn');
+    // Only npm skips a missing script with --if-present: yarn and pnpm pass the flag to it.
+    expect(ciWorkflow({ kind: 'node', packageManager: 'pnpm', hasLockfile: true })).toContain(
+      'npm run lint --if-present',
+    );
+    expect(ciWorkflow({ kind: 'python', requirements: true, pyproject: false })).toContain('pytest || [ $? -eq 5 ]');
+  });
+
   it('has no workflow for an unknown stack', () => {
     expect(ciWorkflow(null)).toBeNull();
   });

@@ -49,16 +49,16 @@ export function ciWorkflow(stack: Stack | null): string | null {
       yarn: 'yarn install --frozen-lockfile',
       pnpm: 'pnpm install --frozen-lockfile',
     }[stack.packageManager];
-    const run = stack.packageManager === 'npm' ? 'npm run' : stack.packageManager;
+    // setup-node fails when asked to cache without a lockfile.
+    const cache = stack.hasLockfile ? `          cache: ${stack.packageManager}\n` : '';
     const pnpmSetup = stack.packageManager === 'pnpm' ? '      - uses: pnpm/action-setup@v4\n' : '';
     return `${header}${pnpmSetup}      - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: ${stack.packageManager}
-      - run: ${install}
-      - run: ${run} lint --if-present
-      - run: ${run} test --if-present
-      - run: ${run} build --if-present
+${cache}      - run: ${install}
+      - run: npm run lint --if-present
+      - run: npm run test --if-present
+      - run: npm run build --if-present
 `;
   }
   if (stack.kind === 'maven') {
@@ -86,6 +86,7 @@ export function ciWorkflow(stack: Stack | null): string | null {
       - run: python -m pip install --upgrade pip
       - run: ${install}
       - run: pip install pytest
-      - run: pytest
+      # Exit code 5 means there are no tests yet.
+      - run: pytest || [ $? -eq 5 ]
 `;
 }
