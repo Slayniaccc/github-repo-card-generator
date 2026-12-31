@@ -12,10 +12,12 @@ import { RecentSearches } from './features/profile/RecentSearches';
 import { SearchForm } from './features/profile/SearchForm';
 import { RepositoryAnalysis } from './features/repositories/RepositoryAnalysis';
 import { RepositoryList } from './features/repositories/RepositoryList';
+import { ScoutingSection } from './features/scouting/ScoutingSection';
 import { useActivity } from './hooks/useActivity';
 import { useComparison } from './hooks/useComparison';
 import { useProfileSearch } from './hooks/useProfileSearch';
 import { useRepoFilter } from './hooks/useRepoFilter';
+import { useScouting } from './hooks/useScouting';
 import { useSuggestions } from './hooks/useSuggestions';
 import { useTheme } from './hooks/useTheme';
 import { downloadCard, exportData, shareProfile } from './lib/export';
@@ -34,6 +36,13 @@ function App() {
   const [showCompare, setShowCompare] = useState(false);
   const visibleRepos = useMemo(() => (profile ? filterRepos(profile.repos, filter) : []), [profile, filter]);
   const hiddenRepos = useMemo(() => countHidden(profile?.repos ?? [], filter), [profile, filter]);
+  const [scoutAttempt, setScoutAttempt] = useState(0);
+  const scouting = useScouting(profile, filter, scoutAttempt);
+  const scores = useMemo(
+    () =>
+      scouting.status === 'ready' ? new Map(scouting.result.repos.map((score) => [score.name, score])) : undefined,
+    [scouting],
+  );
 
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
@@ -137,16 +146,21 @@ function App() {
             onExport={() => exportData(profile)}
             onShare={() => void handleShare(profile)}
           />
+          <ScoutingSection onRetry={() => setScoutAttempt((n) => n + 1)} state={scouting} user={profile.user} />
           {activityVisible && (
             <ActivityPanel events={activity?.events} error={activity?.error} loading={activity?.loading} />
           )}
-          <RepositoryAnalysis repos={visibleRepos} />
+          <RepositoryAnalysis
+            languageBytes={scouting.status === 'ready' ? scouting.result.languageBytes : undefined}
+            repos={visibleRepos}
+          />
           <RepositoryList
             filter={filter}
             hidden={hiddenRepos}
             onFilterChange={updateFilter}
             repos={visibleRepos}
             resetKey={profile.user.login}
+            scores={scores}
           />
         </>
       )}

@@ -1,8 +1,9 @@
-import { ArrowSquareOut, Book, CaretDown, Clock, GitBranch, Star } from '@phosphor-icons/react';
+import { ArrowSquareOut, Book, CaretDown, Check, Clock, GitBranch, Minus, Star } from '@phosphor-icons/react';
 import { useMemo, useState } from 'react';
 import { CONFIG, LANGUAGE_COLORS } from '../../lib/github';
 import { formatDate, formatNumber } from '../../lib/format';
 import type { HiddenCounts, RepoFilter } from '../../lib/repos';
+import { CHECK_INFO, CHECK_ORDER, type RepoScore } from '../../shared/scouting';
 import type { GitHubRepo, RepoSort } from '../../types';
 
 interface RepositoryListProps {
@@ -13,6 +14,8 @@ interface RepositoryListProps {
   onFilterChange: (changes: Partial<RepoFilter>) => void;
   /** Changes when a different profile loads, which resets the language filter and paging. */
   resetKey: string;
+  /** Scores by repo name, once the profile has been rated. */
+  scores?: ReadonlyMap<string, RepoScore>;
 }
 
 function hiddenSummary({ forks, archived }: HiddenCounts): string {
@@ -22,9 +25,9 @@ function hiddenSummary({ forks, archived }: HiddenCounts): string {
   return parts.join(' · ');
 }
 
-export function RepositoryList({ repos, hidden, filter, onFilterChange, resetKey }: RepositoryListProps) {
+export function RepositoryList({ repos, hidden, filter, onFilterChange, resetKey, scores }: RepositoryListProps) {
   const [language, setLanguage] = useState('all');
-  const [sort, setSort] = useState<RepoSort>('stars');
+  const [sort, setSort] = useState<RepoSort>('updated');
   const [displayCount, setDisplayCount] = useState<number>(CONFIG.maxRepos);
   const [previousKey, setPreviousKey] = useState(resetKey);
 
@@ -42,10 +45,11 @@ export function RepositoryList({ repos, hidden, filter, onFilterChange, resetKey
     const filtered = language === 'all' ? repos : repos.filter((repo) => repo.language === language);
     return [...filtered].sort((a, b) => {
       if (sort === 'forks') return b.forks_count - a.forks_count;
-      if (sort === 'updated') return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
+      if (sort === 'updated') return new Date(b.pushed_at).getTime() - new Date(a.pushed_at).getTime();
+      if (sort === 'score') return (scores?.get(b.name)?.score ?? -1) - (scores?.get(a.name)?.score ?? -1);
       return b.stargazers_count - a.stargazers_count;
     });
-  }, [language, repos, sort]);
+  }, [language, repos, sort, scores]);
   const visibleRepos = filteredRepos.slice(0, displayCount);
 
   function resetDisplayCount(): void {
@@ -130,9 +134,10 @@ export function RepositoryList({ repos, hidden, filter, onFilterChange, resetKey
                   }}
                   value={sort}
                 >
+                  <option value="updated">Recently pushed</option>
+                  {scores && <option value="score">Highest score</option>}
                   <option value="stars">Most stars</option>
                   <option value="forks">Most forks</option>
-                  <option value="updated">Recently updated</option>
                 </select>
                 <CaretDown
                   className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
@@ -162,58 +167,79 @@ export function RepositoryList({ repos, hidden, filter, onFilterChange, resetKey
           </p>
         )
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="card divide-y divide-line overflow-hidden">
           {visibleRepos.map((repo) => {
             const color = repo.language
               ? (LANGUAGE_COLORS[repo.language] ?? LANGUAGE_COLORS.default)
               : LANGUAGE_COLORS.default;
+            const scored = scores?.get(repo.name);
             return (
-              <article
-                className="card flex min-h-52 flex-col p-5 transition hover:-translate-y-1 hover:border-accent hover:shadow-xl"
-                key={repo.id}
-              >
-                <h3 className="flex items-center gap-2 break-all text-lg font-semibold text-link">
-                  <Book className="shrink-0" size={18} />
-                  {repo.name}
-                  {repo.fork && <span className="repo-badge">Fork</span>}
-                  {repo.archived && <span className="repo-badge">Archived</span>}
-                </h3>
-                <p className="mt-2 line-clamp-2 min-h-10 text-sm text-muted">
-                  {repo.description || 'No description available.'}
-                </p>
-                <div className="my-4 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted">
-                  {repo.language && (
-                    <span className="inline-flex items-center gap-1.5">
-                      <i className="size-2.5 rounded-full" style={{ backgroundColor: color }} />
-                      {repo.language}
+              <article className="repo-row" key={repo.id}>
+                <div className="repo-score">
+                  {scored ? (
+                    <span aria-label={`Score ${scored.score} out of 100`} className="num text-4xl text-heading">
+                      {scored.score}
                     </span>
-                  )}
-                  {repo.stargazers_count > 0 && (
-                    <span className="inline-flex items-center gap-1">
-                      <Star size={14} weight="fill" className="text-yellow-400" />
-                      {formatNumber(repo.stargazers_count)}
-                    </span>
-                  )}
-                  {repo.forks_count > 0 && (
-                    <span className="inline-flex items-center gap-1">
-                      <GitBranch size={14} />
-                      {formatNumber(repo.forks_count)}
-                    </span>
-                  )}
-                  {repo.updated_at && (
-                    <span className="inline-flex items-center gap-1">
-                      <Clock size={14} />
-                      {formatDate(repo.updated_at)}
-                    </span>
+                  ) : (
+                    <span className="text-xs text-muted">{scores ? 'Not rated' : ''}</span>
                   )}
                 </div>
+                <div className="min-w-0">
+                  <h3 className="flex flex-wrap items-center gap-x-2 text-lg font-medium text-link [overflow-wrap:anywhere]">
+                    <Book className="shrink-0" size={18} />
+                    {repo.name}
+                    {repo.fork && <span className="repo-badge">Fork</span>}
+                    {repo.archived && <span className="repo-badge">Archived</span>}
+                  </h3>
+                  {repo.description && <p className="mt-1 line-clamp-2 text-sm text-muted">{repo.description}</p>}
+                  {scored && (
+                    <ul aria-label="Checks" className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+                      {CHECK_ORDER.filter((key) => key !== 'recent').map((key) => (
+                        <li className={scored.checks[key] ? 'text-app' : 'text-muted'} key={key}>
+                          {scored.checks[key] ? (
+                            <Check aria-hidden="true" className="mr-1 inline" size={14} />
+                          ) : (
+                            <Minus aria-hidden="true" className="mr-1 inline" size={14} />
+                          )}
+                          {scored.checks[key] ? CHECK_INFO[key].label : CHECK_INFO[key].missing}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2 text-xs text-muted">
+                    {repo.language && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <i className="size-2.5 rounded-full" style={{ backgroundColor: color }} />
+                        {repo.language}
+                      </span>
+                    )}
+                    {repo.stargazers_count > 0 && (
+                      <span className="inline-flex items-center gap-1">
+                        <Star size={14} weight="fill" className="text-yellow-400" />
+                        {formatNumber(repo.stargazers_count)}
+                      </span>
+                    )}
+                    {repo.forks_count > 0 && (
+                      <span className="inline-flex items-center gap-1">
+                        <GitBranch size={14} />
+                        {formatNumber(repo.forks_count)}
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1">
+                      <Clock size={14} />
+                      Pushed {formatDate(repo.pushed_at).toLowerCase()}
+                    </span>
+                  </div>
+                  {scored && <Evidence repo={repo} score={scored} />}
+                </div>
                 <a
-                  className="mt-auto inline-flex items-center gap-1 self-start text-sm font-medium text-link hover:underline"
+                  aria-label={`View ${repo.name} on GitHub`}
+                  className="icon-button self-start"
                   href={repo.html_url}
-                  target="_blank"
                   rel="noopener noreferrer"
+                  target="_blank"
                 >
-                  View Repository <ArrowSquareOut size={15} />
+                  <ArrowSquareOut size={18} />
                 </a>
               </article>
             );
@@ -234,5 +260,50 @@ export function RepositoryList({ repos, hidden, filter, onFilterChange, resetKey
         </div>
       )}
     </section>
+  );
+}
+
+function Evidence({ repo, score }: { repo: GitHubRepo; score: RepoScore }) {
+  const base = `${repo.html_url}/blob/${repo.default_branch ?? 'HEAD'}/`;
+  const { signals } = score;
+  const items: Array<[string, string[]]> = [
+    ['Tests', signals.tests],
+    ['CI', signals.ci],
+    ['Deploys', signals.deploy],
+    ['README', signals.readme ? [signals.readme.path] : []],
+    ['Licence', signals.licence && !signals.licence.includes(' ') ? [signals.licence] : []],
+  ];
+  return (
+    <details className="mt-2 text-sm">
+      <summary className="cursor-pointer text-link">What was found</summary>
+      <dl className="mt-2 grid gap-1.5 text-muted">
+        {items.map(([label, paths]) => (
+          <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-2" key={label}>
+            <dt className="text-app">{label}</dt>
+            <dd className="min-w-0">
+              {paths.length === 0 ? (
+                'Nothing found'
+              ) : (
+                <>
+                  {paths.slice(0, 3).map((path) => (
+                    <a
+                      className="mr-3 break-all text-link hover:underline"
+                      href={base + path}
+                      key={path}
+                      rel="noopener noreferrer"
+                      target="_blank"
+                    >
+                      {path}
+                    </a>
+                  ))}
+                  {paths.length > 3 && <span>and {paths.length - 3} more</span>}
+                  {label === 'README' && signals.readme && <span> ({signals.readme.size.toLocaleString()} bytes)</span>}
+                </>
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   );
 }

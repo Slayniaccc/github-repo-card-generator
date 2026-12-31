@@ -6,18 +6,21 @@ import { Stat } from '../../components/Stat';
 
 interface RepositoryAnalysisProps {
   repos: GitHubRepo[];
+  /** Bytes per language from the rated repos. When given, shares are by code size instead of repo count. */
+  languageBytes?: Record<string, number>;
 }
 
-export function RepositoryAnalysis({ repos }: RepositoryAnalysisProps) {
+export function RepositoryAnalysis({ repos, languageBytes }: RepositoryAnalysisProps) {
   if (repos.length === 0) return null;
 
   const analysis = analyzeRepos(repos);
-  const topLanguage = Object.entries(analysis.languages).sort((a, b) => b[1] - a[1])[0];
-  const languageTotal = Object.values(analysis.languages).reduce((sum, count) => sum + count, 0);
+  const languages = languageBytes ?? analysis.languages;
+  const topLanguage = Object.entries(languages).sort((a, b) => b[1] - a[1])[0];
+  const languageTotal = Object.values(languages).reduce((sum, count) => sum + count, 0);
 
   return (
     <section className="card mb-6 p-5 sm:p-6" aria-label="Repository analysis">
-      <h2 className="mb-5 text-xl font-semibold text-heading">Repository Analysis</h2>
+      <h2 className="mb-5 text-xl font-medium text-heading">Languages and totals</h2>
       <div className="flex flex-wrap justify-center gap-3">
         <Stat icon={<Star size={17} weight="fill" />} value={formatNumber(analysis.totalStars)} label="total stars" />
         <Stat icon={<GitBranch size={17} />} value={formatNumber(analysis.totalForks)} label="total forks" />
@@ -29,7 +32,10 @@ export function RepositoryAnalysis({ repos }: RepositoryAnalysisProps) {
 
       {languageTotal > 0 && (
         <div className="mx-auto mt-6 max-w-xl space-y-3">
-          {Object.entries(analysis.languages)
+          <p className="text-sm text-muted">
+            {languageBytes ? 'Share of code in rated repos' : 'Share of repos by main language'}
+          </p>
+          {Object.entries(languages)
             .sort((a, b) => b[1] - a[1])
             .slice(0, 5)
             .map(([name, count]) => {
