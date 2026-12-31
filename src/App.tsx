@@ -28,7 +28,7 @@ import { useRepoFilter } from './hooks/useRepoFilter';
 import { useScouting } from './hooks/useScouting';
 import { useSuggestions } from './hooks/useSuggestions';
 import { useTheme } from './hooks/useTheme';
-import { readView, setViewInUrl, type View } from './lib/evidence/url';
+import { evidenceUrl, readRole, readView, setViewInUrl, type Role, type View } from './lib/evidence/url';
 import { readTab, setTabInUrl, type ProfileTab } from './lib/tabUrl';
 import { exportData, shareProfile } from './lib/export';
 import { countHidden, filterRepos } from './lib/repos';
@@ -50,9 +50,14 @@ function App() {
   const [cardSubject, setCardSubject] = useState<CardSubject | null>(null);
   const [view, setView] = useState<View>(readView);
   const [tab, setTab] = useState<ProfileTab>(readTab);
+  const [role, setRole] = useState<Role | null>(readRole);
+  const [pendingAd, setPendingAd] = useState('');
 
   useEffect(() => {
-    const onPop = () => setView(readView());
+    const onPop = () => {
+      setView(readView());
+      setRole(readRole());
+    };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
@@ -79,6 +84,15 @@ function App() {
   function changeView(next: View) {
     setViewInUrl(next);
     setView(next);
+    if (next === 'scout') setRole(null);
+    window.scrollTo({ top: 0 });
+  }
+
+  function openRole(next: Role) {
+    if (!profile) return;
+    window.history.pushState(null, '', evidenceUrl(profile.user.login, window.location.href, next));
+    setRole(next);
+    setView('evidence');
     window.scrollTo({ top: 0 });
   }
   const scores = useMemo(
@@ -141,6 +155,7 @@ function App() {
           <EvidencePage
             onBack={() => changeView('scout')}
             repos={profile.repos}
+            role={role}
             result={scouting.result}
             user={profile.user}
           />
@@ -166,11 +181,14 @@ function App() {
     );
   }
 
-  const searchForm = (compact: boolean) => (
+  const searchForm = () => (
     <SearchForm
-      compact={compact}
+      compact
       loading={loading}
-      onSearch={(value) => void search(value)}
+      onSearch={(value) => {
+        setPendingAd('');
+        void search(value);
+      }}
       onUsernameChange={setUsername}
       suggestions={suggestions}
       username={username}
@@ -181,9 +199,9 @@ function App() {
   const fixCount = result ? result.repos.filter((repo) => repo.score < 100).length : 0;
   const risky = result ? result.repos.reduce((sum, repo) => sum + repo.signals.security.risky.length, 0) : 0;
   const tabs: TabItem<ProfileTab>[] = [
-    { key: 'report', label: 'Report' },
-    { key: 'fixes', label: 'Fixes', meta: result && fixCount ? String(fixCount) : undefined },
     { key: 'jobs', label: 'Job match' },
+    { key: 'report', label: 'Rating' },
+    { key: 'fixes', label: 'Fixes', meta: result && fixCount ? String(fixCount) : undefined },
     { key: 'history', label: 'History' },
     { key: 'security', label: 'Security', meta: risky ? String(risky) : undefined },
     { key: 'repos', label: 'Repos', meta: profile ? String(visibleRepos.length) : undefined },
@@ -199,7 +217,7 @@ function App() {
         comparing={showCompare}
         onToggleCompare={toggleCompare}
         onToggleTheme={toggleTheme}
-        search={profile || loading ? searchForm(true) : undefined}
+        search={profile || loading ? searchForm() : undefined}
         theme={theme}
       />
       <main className="page" id="main">
@@ -231,8 +249,16 @@ function App() {
 
         {!profile && !loading && (
           <Landing
+            loading={loading}
+            onSubmit={(value, ad) => {
+              setPendingAd(ad);
+              if (ad.trim()) changeTab('jobs');
+              void search(value);
+            }}
+            onUsernameChange={setUsername}
             recent={<RecentSearches items={recent} onSelect={(value) => void search(value)} />}
-            search={searchForm(false)}
+            suggestions={suggestions}
+            username={username}
           />
         )}
 
@@ -261,7 +287,18 @@ function App() {
                 {activeTab === 'fixes' &&
                   needsRating(result && <FixPlan repos={profile.repos} result={result} user={profile.user} />)}
                 {activeTab === 'jobs' &&
-                  needsRating(result && <JobMatch login={profile.user.login} repos={profile.repos} result={result} />)}
+                  needsRating(
+                    result && (
+                      <JobMatch
+                        initialAd={pendingAd}
+                        key={profile.user.login}
+                        login={profile.user.login}
+                        onOpenEvidence={openRole}
+                        repos={profile.repos}
+                        result={result}
+                      />
+                    ),
+                  )}
                 {activeTab === 'history' &&
                   needsRating(
                     result && <RatingHistory login={profile.user.login} repos={profile.repos} result={result} />,

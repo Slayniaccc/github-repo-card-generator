@@ -365,6 +365,89 @@ select {
     line-height: 28px;
   }
 
+  .landing-form {
+    display: grid;
+  }
+
+  .landing-label {
+    margin-bottom: 6px;
+    color: var(--heading);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .landing-proof {
+    position: relative;
+    display: grid;
+    justify-items: center;
+    padding-bottom: 8px;
+  }
+
+  .landing-proof .player-card {
+    width: min(78%, 320px);
+    margin-right: 18%;
+  }
+
+  .proof-sheet {
+    position: relative;
+    width: min(88%, 360px);
+    margin: -120px 0 0 18%;
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow-float);
+    padding: 16px 18px;
+    font-size: 13px;
+  }
+
+  .proof-title {
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .proof-sheet ul {
+    display: grid;
+    margin-top: 8px;
+  }
+
+  .proof-sheet li {
+    display: grid;
+    grid-template-columns: 8px minmax(0, 8rem) minmax(0, 1fr);
+    align-items: baseline;
+    gap: 10px;
+    border-top: 1px solid var(--line);
+    padding: 7px 0;
+    color: var(--app-text);
+  }
+
+  .proof-sheet li::before {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    content: '';
+  }
+
+  .proof-sheet li span:last-child {
+    overflow: hidden;
+    color: var(--muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .landing-proof figcaption {
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  .application-link {
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--soft);
+    padding: 16px;
+  }
+
   .landing-card {
     display: grid;
     justify-items: center;

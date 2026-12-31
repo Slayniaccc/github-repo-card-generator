@@ -53,26 +53,41 @@ function why(skill: Skill, repo: RepoEvidence): string | null {
   return null;
 }
 
+/** The skills a job ad asks for, in the order they're listed in SKILLS. */
+export function skillsInAd(ad: string): Skill[] {
+  const text = ad.toLowerCase();
+  return SKILLS.filter((skill) => skill.terms.some((term) => mentions(text, term)));
+}
+
+/** Skills by id, unknown ids dropped. For links that carry the role's skills instead of the ad. */
+export function skillsById(ids: string[]): Skill[] {
+  const wanted = new Set(ids);
+  return SKILLS.filter((skill) => wanted.has(skill.id));
+}
+
 /**
- * Finds the skills a job ad asks for and which repos show each one.
- * Proven: two or more repos, or one with tests. Some: one repo. Gap: none.
+ * Which repos show each skill. Proven: two or more repos, or one with tests. Some: one repo. Gap: none.
+ * Gaps come first, so the list reads as what to work on.
  */
+export function matchSkills(skills: Skill[], repos: RepoEvidence[]): SkillMatch[] {
+  const requirements = skills.map((skill): SkillMatch => {
+    const shown = repos
+      .map((repo) => ({ repo, reason: why(skill, repo) }))
+      .filter((item): item is { repo: RepoEvidence; reason: string } => item.reason !== null)
+      .map(({ repo, reason }) => ({ name: repo.name, url: repo.url, why: reason, tested: repo.hasTests }))
+      .sort((a, b) => Number(b.tested) - Number(a.tested));
+    const strength =
+      shown.length >= 2 || (shown.length === 1 && shown[0].tested) ? 'proven' : shown.length === 1 ? 'some' : 'gap';
+    return { skill, repos: shown, strength };
+  });
+  const order = { gap: 0, some: 1, proven: 2 };
+  return requirements.sort((a, b) => order[a.strength] - order[b.strength]);
+}
+
+/** Finds the skills a job ad asks for and which repos show each one. */
 export function matchJob(ad: string, repos: RepoEvidence[]): JobMatch {
   const text = ad.toLowerCase();
-  const requirements = SKILLS.filter((skill) => skill.terms.some((term) => mentions(text, term))).map(
-    (skill): SkillMatch => {
-      const shown = repos
-        .map((repo) => ({ repo, reason: why(skill, repo) }))
-        .filter((item): item is { repo: RepoEvidence; reason: string } => item.reason !== null)
-        .map(({ repo, reason }) => ({ name: repo.name, url: repo.url, why: reason, tested: repo.hasTests }))
-        .sort((a, b) => Number(b.tested) - Number(a.tested));
-      const strength =
-        shown.length >= 2 || (shown.length === 1 && shown[0].tested) ? 'proven' : shown.length === 1 ? 'some' : 'gap';
-      return { skill, repos: shown, strength };
-    },
-  );
-  const order = { gap: 0, some: 1, proven: 2 };
-  requirements.sort((a, b) => order[a.strength] - order[b.strength]);
+  const requirements = matchSkills(skillsInAd(ad), repos);
   return {
     requirements,
     notShownByCode: NOT_SHOWN_BY_CODE.filter((item) => item.terms.some((term) => mentions(text, term))).map(

@@ -1,7 +1,10 @@
 import { ArrowLeft, Link, Printer } from 'iconoir-react';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useToast } from '../../components/Toaster';
-import { evidenceUrl } from '../../lib/evidence/url';
+import { evidenceUrl, type Role } from '../../lib/evidence/url';
+import { fetchRepoEvidence } from '../../lib/jobs/fetchEvidence';
+import { matchSkills, skillsById, type SkillMatch } from '../../shared/jobs/match';
+import { Requirement } from '../jobs/Requirement';
 import { formatDate } from '../../lib/format';
 import type { ScoutingResult } from '../../lib/scouting/fetchScouting';
 import {
@@ -21,10 +24,12 @@ interface EvidencePageProps {
   repos: GitHubRepo[];
   result: ScoutingResult;
   onBack: () => void;
+  /** The role this page was made for, from `?skills=`. */
+  role: Role | null;
 }
 
 /** Every number on the rating, each with links to what produced it. Made to be shared with a recruiter or printed. */
-export function EvidencePage({ user, repos, result, onBack }: EvidencePageProps) {
+export function EvidencePage({ user, repos, result, onBack, role }: EvidencePageProps) {
   const toast = useToast();
   const byName = new Map(repos.map((repo) => [repo.name, repo]));
   const ratedRepos = result.repos
@@ -38,7 +43,7 @@ export function EvidencePage({ user, repos, result, onBack }: EvidencePageProps)
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(evidenceUrl(user.login));
+      await navigator.clipboard.writeText(evidenceUrl(user.login, window.location.href, role ?? undefined));
       toast('Link copied');
     } catch {
       toast('Your browser blocked copying. Copy the address bar instead.', 'error');
@@ -65,6 +70,7 @@ export function EvidencePage({ user, repos, result, onBack }: EvidencePageProps)
           <h1 className="text-2xl font-medium text-heading" id="evidence-title">
             Evidence for {user.name || user.login}
           </h1>
+          {role?.title && <p className="text-app">For the {role.title} role</p>}
           <p className="text-muted">
             <a className="text-link underline" href={user.html_url} rel="noopener noreferrer" target="_blank">
               github.com/{user.login}
@@ -73,6 +79,7 @@ export function EvidencePage({ user, repos, result, onBack }: EvidencePageProps)
           </p>
         </div>
       </header>
+      {role && <RoleSection repos={repos} result={result} role={role} user={user} />}
       <p className="mt-4 text-app">{result.summary}</p>
       <p className="mt-2 text-sm text-muted">
         The rating describes how well-kept the repos are, worked out from their files and commit history. Every figure
@@ -314,4 +321,61 @@ function AttributeEvidence({
         </>
       );
   }
+}
+
+type RoleState = { status: 'loading' } | { status: 'ready'; requirements: SkillMatch[] } | { status: 'error' };
+
+/** The skills a role asks for that these repos show, each with links to the repos. Comes first on a role link. */
+function RoleSection({
+  role,
+  user,
+  repos,
+  result,
+}: {
+  role: Role;
+  user: GitHubUser;
+  repos: GitHubRepo[];
+  result: ScoutingResult;
+}) {
+  const [state, setState] = useState<RoleState>({ status: 'loading' });
+  const key = role.skills.join(',');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchRepoEvidence(user.login, repos, result, controller.signal)
+      .then((evidence) => {
+        if (!controller.signal.aborted)
+          setState({ status: 'ready', requirements: matchSkills(skillsById(role.skills), evidence) });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setState({ status: 'error' });
+      });
+    return () => controller.abort();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the skills are the key
+  }, [key, user.login, result]);
+
+  return (
+    <section aria-labelledby="role-title" className="mt-6 border-b border-line pb-6">
+      <h2 className="section-title" id="role-title">
+        {role.title ? `What the ${role.title} role asks for` : 'What the role asks for'}
+      </h2>
+      {state.status === 'loading' && (
+        <p aria-live="polite" className="mt-2 text-sm text-muted">
+          Reading the repos’ build files…
+        </p>
+      )}
+      {state.status === 'error' && (
+        <p className="mt-2 text-sm text-muted">
+          Couldn’t read the repos’ build files just now. The rating below still stands.
+        </p>
+      )}
+      {state.status === 'ready' && (
+        <ul className="mt-3 grid gap-2">
+          {state.requirements.map((item) => (
+            <Requirement item={item} key={item.skill.id} />
+          ))}
+        </ul>
+      )}
+    </section>
+  );
 }

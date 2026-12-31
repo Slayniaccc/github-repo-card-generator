@@ -1,9 +1,12 @@
-import { CheckCircle, Circle, HalfMoon } from 'iconoir-react';
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { Link, OpenNewWindow } from 'iconoir-react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useToast } from '../../components/Toaster';
+import { evidenceUrl, type Role } from '../../lib/evidence/url';
 import { errorMessage } from '../../lib/api/errors';
 import { fetchRepoEvidence } from '../../lib/jobs/fetchEvidence';
 import type { ScoutingResult } from '../../lib/scouting/fetchScouting';
-import { matchJob, type JobMatch as Match, type SkillMatch } from '../../shared/jobs/match';
+import { matchJob, type JobMatch as Match } from '../../shared/jobs/match';
+import { Requirement } from './Requirement';
 import type { GitHubRepo } from '../../types';
 
 const EXAMPLE_AD = `Software Engineering Placement (12 months)
@@ -16,16 +19,16 @@ interface JobMatchProps {
   login: string;
   repos: GitHubRepo[];
   result: ScoutingResult;
+  /** An ad pasted on the first screen: matched as soon as the rating is in. */
+  initialAd?: string;
+  onOpenEvidence: (role: Role) => void;
 }
 
-const STRENGTH = {
-  proven: { label: 'Shown', icon: CheckCircle, tone: 'text-app' },
-  some: { label: 'Some evidence', icon: HalfMoon, tone: 'text-app' },
-  gap: { label: 'Not shown', icon: Circle, tone: 'text-muted' },
-} as const;
-
-export function JobMatch({ login, repos, result }: JobMatchProps) {
-  const [ad, setAd] = useState('');
+export function JobMatch({ login, repos, result, initialAd = '', onOpenEvidence }: JobMatchProps) {
+  const toast = useToast();
+  const [ad, setAd] = useState(initialAd);
+  const [title, setTitle] = useState('');
+  const titleId = useId();
   const [match, setMatch] = useState<Match | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -35,7 +38,11 @@ export function JobMatch({ login, repos, result }: JobMatchProps) {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    if (ad.trim().length < 20) {
+    await run(ad);
+  }
+
+  async function run(text: string) {
+    if (text.trim().length < 20) {
       setError('Paste the job description first.');
       return;
     }
@@ -45,7 +52,7 @@ export function JobMatch({ login, repos, result }: JobMatchProps) {
     setError('');
     try {
       const evidence = await fetchRepoEvidence(login, repos, result, controller.current.signal);
-      const next = matchJob(ad, evidence);
+      const next = matchJob(text, evidence);
       if (next.requirements.length === 0)
         setError('No technical skills found in that text. Paste the full description.');
       setMatch(next);
@@ -56,13 +63,23 @@ export function JobMatch({ login, repos, result }: JobMatchProps) {
     }
   }
 
+  const ran = useRef(false);
+  useEffect(() => {
+    if (ran.current || initialAd.trim().length < 20) return;
+    ran.current = true;
+    void run(initialAd);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the ad from the first screen
+  }, []);
+  useEffect(() => () => controller.current?.abort(), []);
+
   return (
     <section aria-labelledby="job-title" className="card p-5 sm:p-6">
       <h2 className="section-title" id="job-title">
         Match a job ad
       </h2>
       <p className="mt-1 text-sm text-muted">
-        Paste a job description to see which requirements your public repos prove. The text stays in this browser.
+        Paste a job description to see which requirements your public repos show. The ad stays in this browser; a shared
+        link carries only the skills.
       </p>
       <form className="mt-4 grid gap-2" noValidate onSubmit={(event) => void submit(event)}>
         <label className="text-sm text-app" htmlFor={fieldId}>
@@ -111,6 +128,16 @@ export function JobMatch({ login, repos, result }: JobMatchProps) {
               <Requirement item={item} key={item.skill.id} />
             ))}
           </ul>
+          <ApplicationLink
+            login={login}
+            match={match}
+            onOpen={onOpenEvidence}
+            onCopied={() => toast('Application link copied')}
+            onCopyFailed={() => toast('Your browser blocked copying. Open the page and copy its address.', 'error')}
+            setTitle={setTitle}
+            title={title}
+            titleId={titleId}
+          />
           {match.notShownByCode.length > 0 && (
             <p className="mt-4 text-sm text-muted">
               Also asked for, but code can’t show it: {match.notShownByCode.join(', ')}. Cover these in your
@@ -123,40 +150,67 @@ export function JobMatch({ login, repos, result }: JobMatchProps) {
   );
 }
 
-function Requirement({ item }: { item: SkillMatch }) {
-  const { label, icon: Icon, tone } = STRENGTH[item.strength];
-  const tested = item.repos.filter((repo) => repo.tested).length;
+interface ApplicationLinkProps {
+  login: string;
+  match: Match;
+  title: string;
+  titleId: string;
+  setTitle: (title: string) => void;
+  onOpen: (role: Role) => void;
+  onCopied: () => void;
+  onCopyFailed: () => void;
+}
+
+/** Turns a match into one page for an application: the skills the repos show, each linked to its files. */
+function ApplicationLink({
+  login,
+  match,
+  title,
+  titleId,
+  setTitle,
+  onOpen,
+  onCopied,
+  onCopyFailed,
+}: ApplicationLinkProps) {
+  const shown = match.requirements.filter((item) => item.strength !== 'gap').map((item) => item.skill.id);
+  if (shown.length === 0) return null;
+  const role: Role = { skills: shown, title };
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(evidenceUrl(login, window.location.href, role));
+      onCopied();
+    } catch {
+      onCopyFailed();
+    }
+  }
+
   return (
-    <li className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3 border-t border-line pt-2">
-      <Icon aria-hidden="true" className={`mt-0.5 ${tone}`} />
-      <div>
-        <p className="flex flex-wrap items-baseline gap-x-2">
-          <span className="font-medium text-heading">{item.skill.label}</span>
-          <span className="text-sm text-muted">
-            {label}
-            {item.repos.length > 0 &&
-              `: ${item.repos.length} repo${item.repos.length === 1 ? '' : 's'}, tests in ${tested}`}
-          </span>
-        </p>
-        {item.repos.length > 0 ? (
-          <p className="text-sm text-muted">
-            {item.repos.slice(0, 4).map((repo, index) => (
-              <span key={repo.name}>
-                {index > 0 && ', '}
-                <a className="text-link underline" href={repo.url} rel="noopener noreferrer" target="_blank">
-                  {repo.name}
-                </a>{' '}
-                ({repo.why})
-              </span>
-            ))}
-            {item.repos.length > 4 && ` and ${item.repos.length - 4} more`}
-          </p>
-        ) : (
-          <p className="text-sm text-muted">
-            No public repo shows this yet. A small project using it would close the gap.
-          </p>
-        )}
+    <div className="application-link mt-6">
+      <h3 className="font-medium text-heading">Put it in your application</h3>
+      <p className="mt-1 text-sm text-muted">
+        One page with the {shown.length} skills your repos show, each linked to the files behind it, then the full
+        rating. Requirements your repos don’t show are left off.
+      </p>
+      <div className="mt-3 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
+        <label className="sr-only" htmlFor={titleId}>
+          Role title, shown on the page
+        </label>
+        <input
+          className="field"
+          id={titleId}
+          maxLength={80}
+          onChange={(event) => setTitle(event.target.value)}
+          placeholder="Role title, shown on the page (optional)"
+          value={title}
+        />
+        <button className="button button-primary" onClick={() => void copy()} type="button">
+          <Link /> Copy link
+        </button>
+        <button className="button button-secondary" onClick={() => onOpen(role)} type="button">
+          <OpenNewWindow /> Open page
+        </button>
       </div>
-    </li>
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { matchJob, mentions, type RepoEvidence } from './match';
+import { matchJob, matchSkills, mentions, skillsById, type RepoEvidence } from './match';
 
 const repo = (overrides: Partial<RepoEvidence>): RepoEvidence => ({
   name: 'r',
@@ -85,5 +85,20 @@ describe('matchJob', () => {
 
   it('ignores a language below a tenth of a repo', () => {
     expect(matchJob('HTML', repos).requirements[0].repos).toHaveLength(0);
+  });
+});
+
+describe('skillsById and matchSkills', () => {
+  const repos = [
+    repo({ name: 'api', languages: { Java: 950 }, hasTests: true }),
+    repo({ name: 'web', languages: { TypeScript: 1000 }, dependencies: ['react'], rootFiles: ['package.json'] }),
+  ];
+
+  it('rebuilds a role from ids and matches it the same way as an ad', () => {
+    const skills = skillsById(['react', 'not-a-skill', 'java']);
+    expect(skills.map((skill) => skill.id).sort()).toEqual(['java', 'react']);
+    const fromIds = matchSkills(skills, repos).map((item) => [item.skill.id, item.strength]);
+    const fromAd = matchJob('Java and React', repos).requirements.map((item) => [item.skill.id, item.strength]);
+    expect(fromIds.sort()).toEqual(fromAd.sort());
   });
 });

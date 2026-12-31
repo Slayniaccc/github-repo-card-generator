@@ -4,12 +4,13 @@
 
 [Live site](https://slayniaccc.github.io/github-repo-card-generator/)
 
-Scouted rates how well-kept a GitHub profile's repos are. It checks each repo for tests, CI, a licence, a real README and recent work, rolls that into six attributes and an overall rating, shows the maths behind every number, and turns it into a player card to share. Built with React, TypeScript and Tailwind CSS.
+Scouted shows employers what your GitHub proves. Paste a job ad and it matches each requirement to the repos that show it, links every claim to the files, and gives you one page to put in your application. Behind that, it checks each repo for tests, CI, a licence, a real README and recent work, rolls that into six attributes and an overall rating, and turns it into a player card. Built with React, TypeScript and Tailwind CSS.
 
 The rating describes repo hygiene, not how good someone is as a developer.
 
 ## Features
 
+- Paste a job ad on the first screen: each requirement is matched to the repos that show it, and the result shares as one evidence page (`?skills=…&role=…`) that carries the matched skills, never the ad
 - Score every repo out of 100 from its files: tests, CI, licence, README size, recent pushes, description and topics
 - Six attributes (quality, consistency, docs, shipping, range, impact) and an overall rating, with the formula shown in the app
 - A player card that tilts and flips, a radar chart of the attributes, and a year of weekly commits
