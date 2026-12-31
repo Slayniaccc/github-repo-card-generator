@@ -1,4 +1,4 @@
-import { createStore as createIdbStore, del, get, keys, set } from 'idb-keyval';
+import { clear, createStore as createIdbStore, del, get, keys, set } from 'idb-keyval';
 
 export const CACHE_VERSION = 1;
 const MAX_ENTRIES = 300;
@@ -69,4 +69,11 @@ async function evictOldest(target: NonNullable<ReturnType<typeof store>>): Promi
 /** Test helper. */
 export function clearMemoryCache(): void {
   memory.clear();
+}
+
+/** Empties both layers. Used by tests, and available for a "clear saved data" control. */
+export async function clearCache(): Promise<void> {
+  memory.clear();
+  const target = store();
+  if (target) await clear(target);
 }

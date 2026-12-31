@@ -18,6 +18,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "^6.0.2",
     "@phosphor-icons/react": "^2.1.10",
     "idb-keyval": "^6.3.0",
     "react": "^19.1.0",

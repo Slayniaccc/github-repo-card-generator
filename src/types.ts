@@ -26,6 +26,10 @@ export interface GitHubRepo {
   fork: boolean;
   archived: boolean;
   topics?: string[];
+  default_branch?: string;
+  homepage?: string | null;
+  has_pages?: boolean;
+  license?: { spdx_id: string | null; name: string } | null;
 }
 
 export interface GitHubEvent {
@@ -61,5 +65,5 @@ export interface ComparisonBundle {
   analysis: RepoAnalysis;
 }
 
-export type RepoSort = 'stars' | 'forks' | 'updated';
+export type RepoSort = 'stars' | 'forks' | 'updated' | 'score';
 export type Theme = 'light' | 'dark';
