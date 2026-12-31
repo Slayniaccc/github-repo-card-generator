@@ -16,7 +16,8 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "build:vercel": "npm run build && node scripts/build-vercel.js"
+    "build:vercel": "npm run build && node scripts/build-vercel.js",
+    "build:extension": "node extension/build.js"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^6.0.2",
@@ -30,6 +31,7 @@
     "@tailwindcss/vite": "^4.1.11",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
+    "@types/chrome": "^0.3.10",
     "@types/react": "^19.1.8",
     "@types/react-dom": "^19.1.7",
     "@vitejs/plugin-react": "^4.7.0",

@@ -8,8 +8,8 @@ import {
   type RatedRepo,
   type ScoutingResult,
   type TreeEntry,
-} from '../src/shared/scouting';
-import type { GitHubRepo, GitHubUser } from '../src/types';
+} from '../scouting';
+import type { GitHubRepo, GitHubUser } from '../../types';
 import { UpstreamError, type GitHub } from './github';
 
 const MAX_PAGES = 3;
@@ -36,9 +36,9 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /**
  * Rates a profile the way the app does without a token: the ten most recently pushed repos,
- * forks left out, archived kept. Same rules, so the embed matches what people see in the app.
+ * forks left out, archived kept. Same rules, so the embed card and the extension match the app.
  */
-export async function scoutForEmbed(
+export async function scoutRecent(
   github: GitHub,
   profile: Profile,
   now: Date,

@@ -1,4 +1,4 @@
-/** A small GitHub client for the embed server. Uses the server's own token, never a visitor's. */
+/** A small GitHub client for code outside the app (the embed server and the extension), with no cache. */
 export class UpstreamError extends Error {
   readonly status: number;
   constructor(status: number, message: string) {
@@ -13,14 +13,15 @@ export interface GitHub {
 
 export type Fetch = (input: string, init?: RequestInit) => Promise<Response>;
 
-export function createGitHub(fetchImpl: Fetch, token: string | undefined): GitHub {
+export function createGitHub(fetchImpl: Fetch, token: string | undefined, userAgent?: string): GitHub {
   return {
     async get<T>(path: string) {
       const response = await fetchImpl(`https://api.github.com${path}`, {
         headers: {
           Accept: 'application/vnd.github+json',
-          'User-Agent': 'scouted-card',
           'X-GitHub-Api-Version': '2022-11-28',
+          // Browsers set their own User-Agent; the server has to name itself.
+          ...(userAgent ? { 'User-Agent': userAgent } : {}),
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
       });

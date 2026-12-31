@@ -2,8 +2,8 @@ import { KITS, playerCardLayout, repoCardLayout, type KitKey } from '../src/shar
 import { errorSvg, estimateMeasure, renderSvg } from '../src/shared/card/svg';
 import { LANGUAGE_COLORS } from '../src/shared/languages';
 import { initialsFor, languageCode, topLanguage, type ScoutingResult } from '../src/shared/scouting';
-import { createGitHub, UpstreamError, type Fetch } from './github';
-import { fetchProfile, scoutForEmbed, type Profile } from './scout';
+import { createGitHub, UpstreamError, type Fetch } from '../src/shared/rating/github';
+import { fetchProfile, scoutRecent, type Profile } from '../src/shared/rating/scout';
 
 /**
  * GET /api/card?user=<login>[&repo=<name>][&kit=pitch|floodlight|paper|away]
@@ -90,9 +90,9 @@ export async function handleCard(url: URL, deps: CardDeps): Promise<CardResponse
     const key = login.toLowerCase();
     let cached = RATINGS.get(key);
     if (!cached || now.getTime() - cached.at > RATING_TTL) {
-      const github = createGitHub(deps.fetch, deps.token);
+      const github = createGitHub(deps.fetch, deps.token, 'scouted-card');
       const profile = await fetchProfile(github, login);
-      const result = await scoutForEmbed(github, profile, now, deps.retryDelayMs);
+      const result = await scoutRecent(github, profile, now, deps.retryDelayMs);
       cached = { at: now.getTime(), profile, result };
       RATINGS.set(key, cached);
     }
