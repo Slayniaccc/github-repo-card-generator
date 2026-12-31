@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evidenceUrl, readRole } from './url';
+import { evidenceUrl, readRole, setViewInUrl } from './url';
 
 describe('evidenceUrl', () => {
   it('keeps only the user and view, so nothing else leaks into a shared link', () => {
@@ -20,6 +20,12 @@ describe('role links', () => {
       skills: ['typescript', 'react', 'ci'],
       title: 'Software placement',
     });
+  });
+
+  it('drops the role from the address when leaving the page', () => {
+    window.history.replaceState(null, '', '/?user=octo&view=evidence&skills=react&role=Placement');
+    setViewInUrl('scout');
+    expect(window.location.search).toBe('?user=octo');
   });
 
   it('ignores junk and missing skills', () => {

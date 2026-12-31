@@ -40,6 +40,6 @@ export function readRole(search = window.location.search): Role | null {
 export function setViewInUrl(view: View): void {
   const url = new URL(window.location.href);
   if (view === 'evidence') url.searchParams.set('view', 'evidence');
-  else url.searchParams.delete('view');
+  else for (const key of ['view', 'skills', 'role']) url.searchParams.delete(key);
   window.history.pushState(null, '', url);
 }
