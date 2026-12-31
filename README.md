@@ -1,13 +1,19 @@
-# GitHub Repo Card Generator
+# Scouted
 
 [![CI](https://github.com/Slayniaccc/github-repo-card-generator/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Slayniaccc/github-repo-card-generator/actions/workflows/ci.yml)
 
 [Live site](https://slayniaccc.github.io/github-repo-card-generator/)
 
-A responsive GitHub profile viewer built with React, TypeScript, and Tailwind CSS. It shows profile and repository details, compares accounts, and exports a shareable profile card.
+Scouted rates how well-kept a GitHub profile's repos are. It checks each repo for tests, CI, a licence, a real README and recent work, rolls that into six attributes and an overall rating, shows the maths behind every number, and turns it into a player card to share. Built with React, TypeScript and Tailwind CSS.
+
+The rating describes repo hygiene, not how good someone is as a developer.
 
 ## Features
 
+- Score every repo out of 100 from its files: tests, CI, licence, README size, recent pushes, description and topics
+- Six attributes (quality, consistency, docs, shipping, range, impact) and an overall rating, with the formula shown in the app
+- A player card that tilts and flips, a radar chart of the attributes, and a year of weekly commits
+- See exactly which files earned each check, linked to GitHub
 - Search GitHub users with username suggestions and recent searches
 - View profile details, repository statistics, and language breakdowns
 - Compare two profiles with a radar chart and shared language summary

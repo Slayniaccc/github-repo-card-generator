@@ -20,7 +20,7 @@ export function useTheme() {
     document.documentElement.dataset.theme = theme;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', theme === 'light' ? '#f6f8fa' : '#0d1117');
+      ?.setAttribute('content', theme === 'light' ? '#f4f2ea' : '#0e1411');
     try {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch (reason) {

@@ -1,4 +1,4 @@
-import { GithubLogo, Moon, Sun } from '@phosphor-icons/react';
+import { Moon, Sun } from '@phosphor-icons/react';
 import type { Theme } from '../types';
 import { TokenSettings } from './TokenSettings';
 
@@ -21,12 +21,9 @@ export function Header({ theme, onToggleTheme }: HeaderProps) {
           {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
         </button>
       </div>
-      <GithubLogo className="mx-auto mb-3 text-heading" size={40} weight="fill" />
-      <h1 className="text-balance pr-28 text-3xl font-semibold text-heading sm:pr-0 sm:text-4xl">
-        GitHub Repo Card Generator
-      </h1>
+      <h1 className="num pr-28 text-5xl text-heading sm:pr-0 sm:text-6xl">Scouted</h1>
       <p className="mx-auto mt-3 max-w-2xl text-pretty text-base text-muted">
-        Explore a GitHub profile, compare repositories, and create a shareable summary card.
+        Scout any GitHub profile: what’s well made, what’s missing, and a player card to share it.
       </p>
     </header>
   );
