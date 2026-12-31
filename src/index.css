@@ -585,6 +585,34 @@ select {
     color: var(--app-text);
     font-size: 0.875rem;
   }
+
+  .search-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    padding: 0 0.75rem;
+  }
+
+  .search-control:focus-within {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .search-control input {
+    width: 11rem;
+    background: transparent;
+    color: var(--app-text);
+    font-size: 0.875rem;
+    outline: none;
+  }
+
+  .search-control input::placeholder {
+    color: var(--muted);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

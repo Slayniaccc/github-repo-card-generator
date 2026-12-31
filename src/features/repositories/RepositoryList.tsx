@@ -6,13 +6,15 @@ import {
   Clock,
   GitBranch,
   IdentificationBadge,
+  MagnifyingGlass,
   Minus,
   Star,
 } from '@phosphor-icons/react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CONFIG, LANGUAGE_COLORS } from '../../lib/github';
 import { formatDate, formatNumber } from '../../lib/format';
-import type { HiddenCounts, RepoFilter } from '../../lib/repos';
+import { DEFAULT_LIST, readListState, writeListState } from '../../lib/listUrl';
+import { matchesQuery, type HiddenCounts, type RepoFilter } from '../../lib/repos';
 import { CHECK_INFO, CHECK_ORDER, type RepoScore } from '../../shared/scouting';
 import type { GitHubRepo, RepoSort } from '../../types';
 
@@ -45,30 +47,38 @@ export function RepositoryList({
   scores,
   onMakeCard,
 }: RepositoryListProps) {
-  const [language, setLanguage] = useState('all');
-  const [sort, setSort] = useState<RepoSort>('updated');
+  const [initial] = useState(readListState);
+  const [query, setQuery] = useState(initial.query);
+  const [language, setLanguage] = useState(initial.language);
+  const [sort, setSort] = useState<RepoSort>(initial.sort);
   const [displayCount, setDisplayCount] = useState<number>(CONFIG.maxRepos);
   const [previousKey, setPreviousKey] = useState(resetKey);
 
   if (resetKey !== previousKey) {
     setPreviousKey(resetKey);
-    setLanguage('all');
+    setQuery(DEFAULT_LIST.query);
+    setLanguage(DEFAULT_LIST.language);
+    setSort(DEFAULT_LIST.sort);
     setDisplayCount(CONFIG.maxRepos);
   }
+
+  useEffect(() => writeListState({ query, language, sort }), [query, language, sort]);
 
   const languages = useMemo(
     () => [...new Set(repos.map((repo) => repo.language).filter((value): value is string => Boolean(value)))].sort(),
     [repos],
   );
   const filteredRepos = useMemo(() => {
-    const filtered = language === 'all' ? repos : repos.filter((repo) => repo.language === language);
+    const filtered = repos.filter(
+      (repo) => (language === 'all' || repo.language === language) && matchesQuery(repo, query),
+    );
     return [...filtered].sort((a, b) => {
       if (sort === 'forks') return b.forks_count - a.forks_count;
       if (sort === 'updated') return new Date(b.pushed_at).getTime() - new Date(a.pushed_at).getTime();
       if (sort === 'score') return (scores?.get(b.name)?.score ?? -1) - (scores?.get(a.name)?.score ?? -1);
       return b.stargazers_count - a.stargazers_count;
     });
-  }, [language, repos, sort, scores]);
+  }, [language, query, repos, sort, scores]);
   const visibleRepos = filteredRepos.slice(0, displayCount);
 
   function resetDisplayCount(): void {
@@ -112,6 +122,22 @@ export function RepositoryList({
               Include archived
             </label>
           </fieldset>
+          <div className="search-control">
+            <MagnifyingGlass aria-hidden="true" className="text-muted" size={16} />
+            <label className="sr-only" htmlFor="repoSearch">
+              Search repositories
+            </label>
+            <input
+              id="repoSearch"
+              onChange={(event) => {
+                setQuery(event.target.value);
+                resetDisplayCount();
+              }}
+              placeholder="Search repos"
+              type="search"
+              value={query}
+            />
+          </div>
           {languages.length > 0 && (
             <div className="flex flex-wrap gap-2">
               <label className="sr-only" htmlFor="languageFilter">
@@ -181,9 +207,27 @@ export function RepositoryList({
             </button>
           </div>
         ) : (
-          <p className="card p-6 text-center text-muted">
-            {language === 'all' ? 'No repositories found.' : `No ${language} repositories found.`}
-          </p>
+          <div className="card p-6 text-center text-muted">
+            <p>
+              {query.trim()
+                ? `No ${language === 'all' ? '' : `${language} `}repositories match “${query.trim()}”.`
+                : language === 'all'
+                  ? 'No repositories found.'
+                  : `No ${language} repositories found.`}
+            </p>
+            {(query.trim() || language !== 'all') && (
+              <button
+                className="button button-secondary mt-4"
+                onClick={() => {
+                  setQuery('');
+                  setLanguage('all');
+                }}
+                type="button"
+              >
+                Clear search
+              </button>
+            )}
+          </div>
         )
       ) : (
         <div className="card divide-y divide-line overflow-hidden">
