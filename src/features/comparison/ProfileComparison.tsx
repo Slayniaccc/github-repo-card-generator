@@ -78,11 +78,11 @@ function RadarChart({ a, b }: { a: ComparisonBundle; b: ComparisonBundle }) {
       </svg>
       <div className="mt-3 flex justify-center gap-5 text-xs text-muted">
         <span>
-          <i className="mr-2 inline-block size-2 rounded-full bg-accent" />
+          <i className="mr-2 inline-block size-2 rounded-full bg-[var(--chart-a)]" />
           {a.user.login}
         </span>
         <span>
-          <i className="mr-2 inline-block size-2 rounded-full bg-blue-400" />
+          <i className="mr-2 inline-block size-2 rounded-full bg-[var(--chart-b)]" />
           {b.user.login}
         </span>
       </div>
@@ -147,16 +147,16 @@ export function ProfileComparison({ profiles }: ProfileComparisonProps) {
         {[a, b].map((profile) => (
           <div className="min-w-28 flex-1 text-center" key={profile.user.login}>
             <img
-              className="mx-auto mb-3 size-16 rounded-full border-2 border-accent"
+              className="mx-auto mb-3 size-14 rounded-full border border-line"
               src={profile.user.avatar_url}
               alt={`${profile.user.login}'s avatar`}
               loading="lazy"
             />
-            <h3 className="font-semibold text-heading">{profile.user.name || profile.user.login}</h3>
+            <h3 className="font-medium text-heading">{profile.user.name || profile.user.login}</h3>
             <p className="text-sm text-muted">@{profile.user.login}</p>
           </div>
         ))}
-        <span className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-white">VS</span>
+        <span className="num text-2xl text-muted">v</span>
       </div>
 
       <div className="mx-auto max-w-xl">

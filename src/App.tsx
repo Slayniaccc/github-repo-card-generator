@@ -267,12 +267,14 @@ function App() {
         {profile && (
           <div className="profile-layout enter">
             <aside className="profile-aside">
-              <PlayerPanel
-                onMakeCard={() => openCard({ kind: 'profile' })}
-                onRetry={() => setScoutAttempt((n) => n + 1)}
-                state={scouting}
-                user={profile.user}
-              />
+              <div className="aside-card">
+                <PlayerPanel
+                  onMakeCard={() => openCard({ kind: 'profile' })}
+                  onRetry={() => setScoutAttempt((n) => n + 1)}
+                  state={scouting}
+                  user={profile.user}
+                />
+              </div>
               <ProfileCard
                 onActivity={() => changeTab('activity')}
                 onExport={() => exportData(profile)}
@@ -280,7 +282,7 @@ function App() {
                 profile={profile}
               />
             </aside>
-            <div className="min-w-0">
+            <div className="profile-main min-w-0">
               <Tabs active={activeTab} items={tabs} label={`${profile.user.login} scouting`} onChange={changeTab}>
                 {activeTab === 'report' &&
                   needsRating(result && <ScoutingReport onEvidence={() => changeView('evidence')} result={result} />)}

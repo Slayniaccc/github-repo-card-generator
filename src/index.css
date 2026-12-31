@@ -493,8 +493,22 @@ select {
       grid-template-columns: minmax(0, 1fr);
     }
 
+    /* On narrow screens the card leads, the tabs follow, and who the player is comes last. */
     .profile-aside {
-      position: static;
+      display: contents;
+    }
+
+    .aside-card {
+      order: 1;
+      width: min(100%, 380px);
+    }
+
+    .profile-main {
+      order: 2;
+    }
+
+    .aside-profile {
+      order: 3;
       max-width: 420px;
     }
   }

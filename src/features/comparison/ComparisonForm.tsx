@@ -37,7 +37,7 @@ export function ComparisonForm({ names, onNamesChange, onSubmit, error, loading,
 
           return (
             <div
-              className="min-w-44 flex-1 rounded-full border-2 border-line bg-surface px-4 transition focus-within:border-accent sm:max-w-xs"
+              className="min-w-44 flex-1 rounded-lg border border-line-strong bg-surface px-3 transition-colors focus-within:border-accent sm:max-w-xs"
               key={inputId}
             >
               <label className="sr-only" htmlFor={inputId}>

@@ -15,7 +15,7 @@ export function ProfileCard({ profile, onActivity, onExport, onShare }: ProfileC
   const meta = [user.location, user.company].filter(Boolean).join(' · ');
 
   return (
-    <section aria-label={`${user.login} on GitHub`} className="grid gap-4">
+    <section aria-label={`${user.login} on GitHub`} className="aside-profile grid gap-4">
       <div className="flex items-center gap-3">
         <img
           alt=""
