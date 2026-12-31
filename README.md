@@ -16,7 +16,9 @@ A responsive GitHub profile viewer built with React, TypeScript, and Tailwind CS
 - Leave forked and archived repositories out of stats and lists, with toggles to include them
 - Export profile data as JSON or download a PNG summary card
 - Share bookmarkable profile links and toggle a persisted light or dark theme
-- Cache API responses, cancel superseded searches, and report GitHub rate limits
+- Optional GitHub token for 5,000 requests an hour, kept in the tab unless you choose to remember it
+- Persistent ETag cache in IndexedDB, live API quota in the footer, and cached data when offline
+- Cancel superseded searches and explain rate limits with the time they reset
 - Installable PWA with an offline cached app shell
 - Keyboard shortcut `Ctrl+/` or `Cmd+/` to focus the search field
 

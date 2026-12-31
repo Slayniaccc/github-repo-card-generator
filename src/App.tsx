@@ -1,7 +1,9 @@
 import { ArrowsLeftRight } from '@phosphor-icons/react';
 import { useEffect, useMemo, useState } from 'react';
+import { ApiFooter, OfflineBanner } from './components/ApiFooter';
 import { ErrorMessage } from './components/ErrorMessage';
 import { Header } from './components/Header';
+import { useToast } from './components/Toaster';
 import { ActivityPanel } from './features/activity/ActivityPanel';
 import { ComparisonForm } from './features/comparison/ComparisonForm';
 import { ProfileCard } from './features/profile/ProfileCard';
@@ -23,6 +25,7 @@ import type { GitHubRepo, ProfileBundle } from './types';
 
 function App() {
   const { theme, toggleTheme } = useTheme();
+  const toast = useToast();
   const { activity, visible: activityVisible, toggle: toggleActivity, reset: resetActivity } = useActivity();
   const { username, setUsername, profile, loading, error, showError, search, recent } = useProfileSearch(resetActivity);
   const suggestions = useSuggestions(username);
@@ -51,7 +54,7 @@ function App() {
   async function handleShare({ user }: ProfileBundle) {
     try {
       const result = await shareProfile(user.login);
-      if (result === 'copied') window.alert('Profile URL copied to clipboard!');
+      if (result === 'copied') toast('Profile link copied');
     } catch (reason) {
       if (reason instanceof Error && reason.name === 'AbortError') return;
       showError(
@@ -81,6 +84,8 @@ function App() {
         suggestions={suggestions}
       />
       <RecentSearches items={recent} onSelect={(value) => void search(value)} />
+
+      <OfflineBanner />
 
       {error && (
         <div className="mb-5">
@@ -146,9 +151,7 @@ function App() {
         </>
       )}
 
-      <footer className="mt-12 border-t border-line pt-5 text-center text-xs text-muted">
-        GitHub Repo Card Generator · Data from the GitHub REST API
-      </footer>
+      <ApiFooter />
     </main>
   );
 }
