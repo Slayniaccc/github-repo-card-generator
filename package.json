@@ -20,6 +20,7 @@
     "build:extension": "node extension/build.js"
   },
   "dependencies": {
+    "@fontsource/barlow": "^6.0.2",
     "@fontsource/barlow-condensed": "^6.0.2",
     "iconoir-react": "^7.12.2",
     "idb-keyval": "^6.3.0",

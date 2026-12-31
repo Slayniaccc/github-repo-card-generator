@@ -57,8 +57,8 @@ export function JobMatch({ login, repos, result }: JobMatchProps) {
   }
 
   return (
-    <section aria-labelledby="job-title" className="card mb-6 p-5 sm:p-6">
-      <h2 className="text-xl font-medium text-heading" id="job-title">
+    <section aria-labelledby="job-title" className="card p-5 sm:p-6">
+      <h2 className="section-title" id="job-title">
         Match a job ad
       </h2>
       <p className="mt-1 text-sm text-muted">

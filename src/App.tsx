@@ -1,8 +1,8 @@
-import { DataTransferBoth } from 'iconoir-react';
 import { useEffect, useMemo, useState } from 'react';
 import { ApiFooter, OfflineBanner } from './components/ApiFooter';
 import { ErrorMessage } from './components/ErrorMessage';
 import { Header } from './components/Header';
+import { Tabs, type TabItem } from './components/Tabs';
 import { useToast } from './components/Toaster';
 import { ActivityPanel } from './features/activity/ActivityPanel';
 import { ComparisonForm } from './features/comparison/ComparisonForm';
@@ -18,7 +18,9 @@ import { FixPlan } from './features/fixes/FixPlan';
 import { RatingHistory } from './features/history/RatingHistory';
 import { SecurityCheck } from './features/security/SecurityCheck';
 import { JobMatch } from './features/jobs/JobMatch';
-import { ScoutingSection } from './features/scouting/ScoutingSection';
+import { PlayerPanel } from './features/scouting/ScoutingSection';
+import { ScoutingReport } from './features/scouting/ScoutingReport';
+import { Landing } from './features/landing/Landing';
 import { useActivity } from './hooks/useActivity';
 import { useComparison } from './hooks/useComparison';
 import { useProfileSearch } from './hooks/useProfileSearch';
@@ -27,6 +29,7 @@ import { useScouting } from './hooks/useScouting';
 import { useSuggestions } from './hooks/useSuggestions';
 import { useTheme } from './hooks/useTheme';
 import { readView, setViewInUrl, type View } from './lib/evidence/url';
+import { readTab, setTabInUrl, type ProfileTab } from './lib/tabUrl';
 import { exportData, shareProfile } from './lib/export';
 import { countHidden, filterRepos } from './lib/repos';
 import type { ProfileBundle } from './types';
@@ -34,7 +37,7 @@ import type { ProfileBundle } from './types';
 function App() {
   const { theme, toggleTheme } = useTheme();
   const toast = useToast();
-  const { activity, visible: activityVisible, toggle: toggleActivity, reset: resetActivity } = useActivity();
+  const { activity, open: openActivity, reset: resetActivity } = useActivity();
   const { username, setUsername, profile, loading, error, showError, search, recent } = useProfileSearch(resetActivity);
   const suggestions = useSuggestions(username);
   const { filter, updateFilter } = useRepoFilter();
@@ -46,12 +49,32 @@ function App() {
   const scouting = useScouting(profile, filter, scoutAttempt);
   const [cardSubject, setCardSubject] = useState<CardSubject | null>(null);
   const [view, setView] = useState<View>(readView);
+  const [tab, setTab] = useState<ProfileTab>(readTab);
 
   useEffect(() => {
     const onPop = () => setView(readView());
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
+
+  function changeTab(next: ProfileTab) {
+    setTabInUrl(next);
+    setTab(next);
+    if (next === 'activity' && profile) void openActivity(profile.user.login);
+  }
+
+  // A shared link straight to the activity tab loads it once the profile is in.
+  const login = profile?.user.login;
+  useEffect(() => {
+    if (login && readTab() === 'activity') void openActivity(login);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per profile
+  }, [login]);
+
+  function toggleCompare() {
+    setShowCompare((visible) => !visible);
+    if (showCompare) comparison.clear();
+    else window.setTimeout(() => document.getElementById('compareUsernameA')?.focus(), 0);
+  }
 
   function changeView(next: View) {
     setViewInUrl(next);
@@ -104,7 +127,7 @@ function App() {
 
   if (view === 'evidence') {
     return (
-      <main id="main" className="mx-auto min-h-screen max-w-5xl px-4 py-8 sm:px-6 lg:py-12">
+      <main id="main" className="page page-narrow">
         <OfflineBanner />
         {error && (
           <div className="mb-5">
@@ -123,12 +146,14 @@ function App() {
           />
         ) : (
           profile && (
-            <ScoutingSection
-              onMakeCard={() => undefined}
-              onRetry={() => setScoutAttempt((n) => n + 1)}
-              state={scouting}
-              user={profile.user}
-            />
+            <div className="max-w-xs">
+              <PlayerPanel
+                onMakeCard={() => undefined}
+                onRetry={() => setScoutAttempt((n) => n + 1)}
+                state={scouting}
+                user={profile.user}
+              />
+            </div>
           )
         )}
         {!profile && !loading && !error && (
@@ -141,122 +166,144 @@ function App() {
     );
   }
 
+  const searchForm = (compact: boolean) => (
+    <SearchForm
+      compact={compact}
+      loading={loading}
+      onSearch={(value) => void search(value)}
+      onUsernameChange={setUsername}
+      suggestions={suggestions}
+      username={username}
+    />
+  );
+
+  const result = scouting.status === 'ready' ? scouting.result : null;
+  const fixCount = result ? result.repos.filter((repo) => repo.score < 100).length : 0;
+  const risky = result ? result.repos.reduce((sum, repo) => sum + repo.signals.security.risky.length, 0) : 0;
+  const tabs: TabItem<ProfileTab>[] = [
+    { key: 'report', label: 'Report' },
+    { key: 'fixes', label: 'Fixes', meta: result && fixCount ? String(fixCount) : undefined },
+    { key: 'jobs', label: 'Job match' },
+    { key: 'history', label: 'History' },
+    { key: 'security', label: 'Security', meta: risky ? String(risky) : undefined },
+    { key: 'repos', label: 'Repos', meta: profile ? String(visibleRepos.length) : undefined },
+    { key: 'activity', label: 'Activity' },
+  ];
+  const activeTab = tabs.some((item) => item.key === tab) ? tab : 'report';
+  const needsRating = (node: React.ReactNode) =>
+    result ? node : <p className="text-sm text-muted">This appears once the rating is in.</p>;
+
   return (
-    <main id="main" className="mx-auto min-h-screen max-w-5xl px-4 py-8 sm:px-6 lg:py-12">
-      <Header theme={theme} onToggleTheme={toggleTheme} />
-      <SearchForm
-        username={username}
-        onUsernameChange={setUsername}
-        onSearch={(value) => void search(value)}
-        loading={loading}
-        suggestions={suggestions}
+    <>
+      <Header
+        comparing={showCompare}
+        onToggleCompare={toggleCompare}
+        onToggleTheme={toggleTheme}
+        search={profile || loading ? searchForm(true) : undefined}
+        theme={theme}
       />
-      <RecentSearches items={recent} onSelect={(value) => void search(value)} />
+      <main className="page" id="main">
+        <OfflineBanner />
 
-      <OfflineBanner />
+        {error && (
+          <div className="mb-5">
+            <ErrorMessage onRetry={retryUsername ? () => void search(retryUsername) : undefined}>
+              {error.message}
+            </ErrorMessage>
+          </div>
+        )}
 
-      {error && (
-        <div className="mb-5">
-          <ErrorMessage onRetry={retryUsername ? () => void search(retryUsername) : undefined}>
-            {error.message}
-          </ErrorMessage>
-        </div>
-      )}
-
-      <div className="mb-3 text-center">
-        <button
-          aria-expanded={showCompare}
-          className="inline-flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-muted transition hover:bg-soft hover:text-heading focus-visible:outline-2 focus-visible:outline-accent"
-          onClick={() => {
-            setShowCompare((visible) => !visible);
-            if (showCompare) comparison.clear();
-            else {
-              window.setTimeout(() => document.getElementById('compareUsernameA')?.focus(), 0);
-            }
-          }}
-          type="button"
-        >
-          <DataTransferBoth />
-          {showCompare ? 'Hide profile comparison' : 'Compare two profiles'}
-        </button>
-      </div>
-
-      {showCompare && (
-        <ComparisonForm
-          names={comparison.names}
-          onNamesChange={comparison.setNames}
-          onSubmit={(event) => {
-            event.preventDefault();
-            void comparison.compare();
-          }}
-          error={comparison.error}
-          loading={comparison.loading}
-          profiles={comparison.comparison}
-        />
-      )}
-
-      {loading && <ProfileSkeleton />}
-
-      {profile && (
-        <>
-          <ProfileCard
-            profile={profile}
-            onActivity={() => void toggleActivity(profile.user.login)}
-            onDownloadCard={() => openCard({ kind: 'profile' })}
-            onExport={() => exportData(profile)}
-            onShare={() => void handleShare(profile)}
-          />
-          <ScoutingSection
-            onEvidence={() => changeView('evidence')}
-            onMakeCard={() => openCard({ kind: 'profile' })}
-            onRetry={() => setScoutAttempt((n) => n + 1)}
-            state={scouting}
-            user={profile.user}
-          />
-          {scouting.status === 'ready' && (
-            <FixPlan repos={profile.repos} result={scouting.result} user={profile.user} />
-          )}
-          {scouting.status === 'ready' && (
-            <JobMatch login={profile.user.login} repos={profile.repos} result={scouting.result} />
-          )}
-          {scouting.status === 'ready' && (
-            <RatingHistory login={profile.user.login} repos={profile.repos} result={scouting.result} />
-          )}
-          {scouting.status === 'ready' && (
-            <SecurityCheck repos={profile.repos} result={scouting.result} user={profile.user} />
-          )}
-          {activityVisible && (
-            <ActivityPanel events={activity?.events} error={activity?.error} loading={activity?.loading} />
-          )}
-          <RepositoryAnalysis
-            languageBytes={scouting.status === 'ready' ? scouting.result.languageBytes : undefined}
-            repos={visibleRepos}
-          />
-          <RepositoryList
-            filter={filter}
-            hidden={hiddenRepos}
-            onFilterChange={updateFilter}
-            repos={visibleRepos}
-            resetKey={profile.user.login}
-            onMakeCard={(repo) => {
-              const score = scores?.get(repo.name);
-              if (score) openCard({ kind: 'repo', repo, score });
-            }}
-            scores={scores}
-          />
-          {scouting.status === 'ready' && (
-            <CardStudio
-              onClose={() => setCardSubject(null)}
-              result={scouting.result}
-              subject={cardSubject}
-              user={profile.user}
+        {showCompare && (
+          <div className="mb-8">
+            <ComparisonForm
+              error={comparison.error}
+              loading={comparison.loading}
+              names={comparison.names}
+              onNamesChange={comparison.setNames}
+              onSubmit={(event) => {
+                event.preventDefault();
+                void comparison.compare();
+              }}
+              profiles={comparison.comparison}
             />
-          )}
-        </>
-      )}
+          </div>
+        )}
 
-      <ApiFooter />
-    </main>
+        {!profile && !loading && (
+          <Landing
+            recent={<RecentSearches items={recent} onSelect={(value) => void search(value)} />}
+            search={searchForm(false)}
+          />
+        )}
+
+        {loading && !profile && <ProfileSkeleton />}
+
+        {profile && (
+          <div className="profile-layout enter">
+            <aside className="profile-aside">
+              <PlayerPanel
+                onMakeCard={() => openCard({ kind: 'profile' })}
+                onRetry={() => setScoutAttempt((n) => n + 1)}
+                state={scouting}
+                user={profile.user}
+              />
+              <ProfileCard
+                onActivity={() => changeTab('activity')}
+                onExport={() => exportData(profile)}
+                onShare={() => void handleShare(profile)}
+                profile={profile}
+              />
+            </aside>
+            <div className="min-w-0">
+              <Tabs active={activeTab} items={tabs} label={`${profile.user.login} scouting`} onChange={changeTab}>
+                {activeTab === 'report' &&
+                  needsRating(result && <ScoutingReport onEvidence={() => changeView('evidence')} result={result} />)}
+                {activeTab === 'fixes' &&
+                  needsRating(result && <FixPlan repos={profile.repos} result={result} user={profile.user} />)}
+                {activeTab === 'jobs' &&
+                  needsRating(result && <JobMatch login={profile.user.login} repos={profile.repos} result={result} />)}
+                {activeTab === 'history' &&
+                  needsRating(
+                    result && <RatingHistory login={profile.user.login} repos={profile.repos} result={result} />,
+                  )}
+                {activeTab === 'security' &&
+                  needsRating(result && <SecurityCheck repos={profile.repos} result={result} user={profile.user} />)}
+                {activeTab === 'repos' && (
+                  <div className="grid gap-6">
+                    <RepositoryAnalysis languageBytes={result?.languageBytes} repos={visibleRepos} />
+                    <RepositoryList
+                      filter={filter}
+                      hidden={hiddenRepos}
+                      onFilterChange={updateFilter}
+                      onMakeCard={(repo) => {
+                        const score = scores?.get(repo.name);
+                        if (score) openCard({ kind: 'repo', repo, score });
+                      }}
+                      repos={visibleRepos}
+                      resetKey={profile.user.login}
+                      scores={scores}
+                    />
+                  </div>
+                )}
+                {activeTab === 'activity' && (
+                  <ActivityPanel
+                    events={activity?.events}
+                    error={activity?.error}
+                    loading={activity?.loading ?? !activity}
+                  />
+                )}
+              </Tabs>
+            </div>
+          </div>
+        )}
+
+        {result && profile && (
+          <CardStudio onClose={() => setCardSubject(null)} result={result} subject={cardSubject} user={profile.user} />
+        )}
+
+        <ApiFooter />
+      </main>
+    </>
   );
 }
 

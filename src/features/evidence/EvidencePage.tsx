@@ -80,7 +80,7 @@ export function EvidencePage({ user, repos, result, onBack }: EvidencePageProps)
       </p>
 
       <section aria-labelledby="attributes-title" className="mt-8">
-        <h2 className="text-xl font-medium text-heading" id="attributes-title">
+        <h2 className="section-title" id="attributes-title">
           Attributes
         </h2>
         <dl className="mt-3 grid gap-4">
@@ -102,7 +102,7 @@ export function EvidencePage({ user, repos, result, onBack }: EvidencePageProps)
       </section>
 
       <section aria-labelledby="repos-title" className="mt-8">
-        <h2 className="text-xl font-medium text-heading" id="repos-title">
+        <h2 className="section-title" id="repos-title">
           Repos
         </h2>
         <div className="mt-3 overflow-x-auto">

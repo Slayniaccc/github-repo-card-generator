@@ -1,6 +1,6 @@
 import { ArrowRight, Search } from 'iconoir-react';
-import { Spinner } from '../../components/Spinner';
 import { useEffect, useRef } from 'react';
+import { Spinner } from '../../components/Spinner';
 
 interface SearchFormProps {
   username: string;
@@ -8,9 +8,11 @@ interface SearchFormProps {
   onSearch: (username: string) => void;
   loading: boolean;
   suggestions: string[];
+  /** The small version in the top bar. */
+  compact?: boolean;
 }
 
-export function SearchForm({ username, onUsernameChange, onSearch, loading, suggestions }: SearchFormProps) {
+export function SearchForm({ username, onUsernameChange, onSearch, loading, suggestions, compact }: SearchFormProps) {
   const searchInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -24,39 +26,43 @@ export function SearchForm({ username, onUsernameChange, onSearch, loading, sugg
     return () => window.removeEventListener('keydown', handleShortcut);
   }, []);
 
+  const id = compact ? 'usernameCompact' : 'username';
   return (
     <form
-      className="mb-4"
+      className={compact ? 'search search-compact' : 'search'}
       onSubmit={(event) => {
         event.preventDefault();
         onSearch(username);
       }}
+      role="search"
     >
-      <label className="sr-only" htmlFor="username">
+      <label className="sr-only" htmlFor={id}>
         GitHub username
       </label>
-      <div className="flex items-center gap-2 rounded-full border-2 border-line bg-surface p-1.5 shadow-lg transition focus-within:border-accent focus-within:ring-4 focus-within:ring-accent/20">
-        <Search className="ml-3 shrink-0 text-muted" aria-hidden="true" />
-        <input
-          ref={searchInput}
-          autoComplete="username"
-          className="min-w-0 flex-1 bg-transparent px-1 py-3 text-base text-app outline-none placeholder:text-muted"
-          id="username"
-          list="usernameSuggestions"
-          onChange={(event) => onUsernameChange(event.target.value)}
-          placeholder="Enter GitHub username..."
-          value={username}
-        />
-        <datalist id="usernameSuggestions">
-          {suggestions.map((suggestion) => (
-            <option key={suggestion} value={suggestion} />
-          ))}
-        </datalist>
-        <button className="button button-primary shrink-0" disabled={loading} type="submit">
+      <Search className="search-icon" />
+      <input
+        ref={searchInput}
+        autoComplete="username"
+        id={id}
+        list={`${id}Suggestions`}
+        onChange={(event) => onUsernameChange(event.target.value)}
+        placeholder="GitHub username"
+        spellCheck={false}
+        value={username}
+      />
+      <datalist id={`${id}Suggestions`}>
+        {suggestions.map((suggestion) => (
+          <option key={suggestion} value={suggestion} />
+        ))}
+      </datalist>
+      {compact ? (
+        <kbd className="keycap hidden md:inline-flex">Ctrl /</kbd>
+      ) : (
+        <button className="button button-primary button-lg" disabled={loading} type="submit">
           {loading ? <Spinner /> : <ArrowRight />}
-          <span>{loading ? 'Searching...' : 'Search'}</span>
+          {loading ? 'Scouting' : 'Scout'}
         </button>
-      </div>
+      )}
     </form>
   );
 }

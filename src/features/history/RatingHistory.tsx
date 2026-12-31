@@ -61,8 +61,8 @@ export function RatingHistory({ login, repos, result }: RatingHistoryProps) {
   }
 
   return (
-    <section aria-labelledby="history-title" className="card mb-6 p-5 sm:p-6">
-      <h2 className="text-xl font-medium text-heading" id="history-title">
+    <section aria-labelledby="history-title" className="card p-5 sm:p-6">
+      <h2 className="section-title" id="history-title">
         Rating over time
       </h2>
       <p className="mt-1 text-sm text-muted">

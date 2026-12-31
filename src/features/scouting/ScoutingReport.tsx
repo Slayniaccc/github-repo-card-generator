@@ -21,7 +21,7 @@ export function ScoutingReport({ result, onEvidence }: { result: ScoutingResult;
   return (
     <section aria-labelledby="report-title" className="card p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-xl font-medium text-heading" id="report-title">
+        <h2 className="section-title" id="report-title">
           Scouting report
         </h2>
         <span className="text-sm text-muted">

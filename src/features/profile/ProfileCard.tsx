@@ -1,67 +1,73 @@
-import {
-  Building,
-  ClockRotateRight,
-  Code,
-  Download,
-  Github,
-  Group,
-  MapPin,
-  MediaImage,
-  ShareAndroid,
-  User,
-} from 'iconoir-react';
+import { ClockRotateRight, Download, Github, ShareAndroid } from 'iconoir-react';
 import { formatNumber } from '../../lib/format';
 import type { ProfileBundle } from '../../types';
-import { Stat } from '../../components/Stat';
 
 interface ProfileCardProps {
   profile: ProfileBundle;
   onActivity: () => void;
-  onDownloadCard: () => void;
   onExport: () => void;
   onShare: () => void;
 }
 
-export function ProfileCard({ profile, onActivity, onDownloadCard, onExport, onShare }: ProfileCardProps) {
+/** Who the player is: the quiet half of the sidebar, under the card. */
+export function ProfileCard({ profile, onActivity, onExport, onShare }: ProfileCardProps) {
   const { user } = profile;
+  const meta = [user.location, user.company].filter(Boolean).join(' · ');
 
   return (
-    <section className="card mb-6 p-6 text-center sm:p-8" aria-label={`${user.login} GitHub profile`}>
-      <img
-        className="mx-auto mb-5 size-32 rounded-full border-4 border-accent shadow-lg transition-transform hover:scale-105"
-        src={user.avatar_url}
-        alt={`${user.login}'s avatar`}
-        loading="lazy"
-      />
-      <h2 className="text-3xl font-semibold text-heading">{user.name || user.login}</h2>
-      <p className="mt-1 text-muted">@{user.login}</p>
-      <p className="mx-auto mt-4 max-w-2xl text-pretty text-app">{user.bio || 'No bio available'}</p>
-
-      <div className="my-6 flex flex-wrap justify-center gap-3">
-        <Stat icon={<Group />} value={formatNumber(user.followers)} label="followers" />
-        <Stat icon={<User />} value={formatNumber(user.following)} label="following" />
-        <Stat icon={<Code />} value={formatNumber(user.public_repos)} label="repos" />
-        {user.location && <Stat icon={<MapPin />} value={user.location} />}
-        {user.company && <Stat icon={<Building />} value={user.company} />}
+    <section aria-label={`${user.login} on GitHub`} className="grid gap-4">
+      <div className="flex items-center gap-3">
+        <img
+          alt=""
+          className="size-10 rounded-full border border-line"
+          height={40}
+          loading="lazy"
+          src={user.avatar_url}
+          width={40}
+        />
+        <div className="min-w-0">
+          <h1 className="truncate text-base font-medium text-heading">{user.name || user.login}</h1>
+          <p className="truncate text-sm text-muted">@{user.login}</p>
+        </div>
       </div>
-
-      <div className="flex flex-wrap justify-center gap-2.5">
-        <a className="button button-primary" href={user.html_url} target="_blank" rel="noopener noreferrer">
-          <Github /> View GitHub Profile
-        </a>
-        <button className="button button-secondary" onClick={onExport} type="button">
-          <Download /> Export JSON
-        </button>
-        <button className="button button-secondary" onClick={onShare} type="button">
-          <ShareAndroid /> Share
-        </button>
-        <button className="button button-secondary" onClick={onDownloadCard} type="button">
-          <MediaImage /> Make card
-        </button>
-        <button className="button button-secondary" onClick={onActivity} type="button">
-          <ClockRotateRight /> Recent Activity
-        </button>
-      </div>
+      {user.bio && <p className="text-pretty text-sm text-app">{user.bio}</p>}
+      <dl className="profile-facts">
+        <div>
+          <dt>Followers</dt>
+          <dd className="num">{formatNumber(user.followers)}</dd>
+        </div>
+        <div>
+          <dt>Following</dt>
+          <dd className="num">{formatNumber(user.following)}</dd>
+        </div>
+        <div>
+          <dt>Public repos</dt>
+          <dd className="num">{formatNumber(user.public_repos)}</dd>
+        </div>
+      </dl>
+      {meta && <p className="text-sm text-muted">{meta}</p>}
+      <ul className="action-list">
+        <li>
+          <a href={user.html_url} rel="noopener noreferrer" target="_blank">
+            <Github /> GitHub profile
+          </a>
+        </li>
+        <li>
+          <button onClick={onShare} type="button">
+            <ShareAndroid /> Share
+          </button>
+        </li>
+        <li>
+          <button onClick={onExport} type="button">
+            <Download /> Export JSON
+          </button>
+        </li>
+        <li>
+          <button onClick={onActivity} type="button">
+            <ClockRotateRight /> Recent activity
+          </button>
+        </li>
+      </ul>
     </section>
   );
 }

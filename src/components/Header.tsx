@@ -1,30 +1,54 @@
-import { HalfMoon, SunLight } from 'iconoir-react';
+import { DataTransferBoth, HalfMoon, SunLight } from 'iconoir-react';
+import type { ReactNode } from 'react';
 import type { Theme } from '../types';
 import { TokenSettings } from './TokenSettings';
 
 interface HeaderProps {
   theme: Theme;
   onToggleTheme: () => void;
+  comparing: boolean;
+  onToggleCompare: () => void;
+  /** The compact search, shown once a profile is open. */
+  search?: ReactNode;
 }
 
-export function Header({ theme, onToggleTheme }: HeaderProps) {
+export function Header({ theme, onToggleTheme, comparing, onToggleCompare, search }: HeaderProps) {
   return (
-    <header className="relative mb-9 text-center">
-      <div className="absolute right-0 top-0 flex gap-2">
-        <TokenSettings />
-        <button
-          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-          className="icon-button"
-          onClick={onToggleTheme}
-          type="button"
-        >
-          {theme === 'dark' ? <SunLight /> : <HalfMoon />}
-        </button>
+    <header className="topbar no-print">
+      <div className="topbar-inner">
+        <a className="wordmark num" href={import.meta.env.BASE_URL}>
+          Scouted
+        </a>
+        <div className="topbar-search">{search}</div>
+        <div className="flex items-center gap-1">
+          <button
+            aria-pressed={comparing}
+            className="button button-quiet hidden sm:inline-flex"
+            onClick={onToggleCompare}
+            type="button"
+          >
+            <DataTransferBoth /> Compare
+          </button>
+          <button
+            aria-label={comparing ? 'Hide comparison' : 'Compare two profiles'}
+            aria-pressed={comparing}
+            className="icon-button sm:hidden"
+            onClick={onToggleCompare}
+            type="button"
+          >
+            <DataTransferBoth />
+          </button>
+          <TokenSettings />
+          <button
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            className="icon-button"
+            onClick={onToggleTheme}
+            type="button"
+          >
+            {theme === 'dark' ? <SunLight /> : <HalfMoon />}
+          </button>
+        </div>
       </div>
-      <h1 className="num pr-28 text-5xl text-heading sm:pr-0 sm:text-6xl">Scouted</h1>
-      <p className="mx-auto mt-3 max-w-2xl text-pretty text-base text-muted">
-        Scout any GitHub profile: what’s well made, what’s missing, and a player card to share it.
-      </p>
     </header>
   );
 }

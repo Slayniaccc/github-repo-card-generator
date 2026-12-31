@@ -62,8 +62,8 @@ export function FixPlan({ user, repos, result }: FixPlanProps) {
 
   if (plan.length === 0) {
     return (
-      <section aria-labelledby="fix-title" className="card mb-6 p-5 sm:p-6">
-        <h2 className="text-xl font-medium text-heading" id="fix-title">
+      <section aria-labelledby="fix-title" className="card p-5 sm:p-6">
+        <h2 className="section-title" id="fix-title">
           Fix plan
         </h2>
         <p className="mt-2 text-app">Nothing to fix on the rated repos. Every check passes.</p>
@@ -114,9 +114,9 @@ export function FixPlan({ user, repos, result }: FixPlanProps) {
   }
 
   return (
-    <section aria-labelledby="fix-title" className="card mb-6 p-5 sm:p-6">
+    <section aria-labelledby="fix-title" className="card p-5 sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-xl font-medium text-heading" id="fix-title">
+        <h2 className="section-title" id="fix-title">
           Fix plan
         </h2>
         <span className="text-sm text-muted">Biggest rating gain first</span>

@@ -7,7 +7,7 @@ export function ApiFooter() {
   const tone = !core ? '' : core.remaining === 0 ? 'text-danger' : core.remaining < 10 ? 'text-warning' : '';
 
   return (
-    <footer className="mt-12 flex flex-wrap justify-between gap-2 border-t border-line pt-5 text-xs text-muted">
+    <footer className="mt-16 flex flex-wrap justify-between gap-2 border-t border-line py-6 text-xs text-muted">
       <span>Data from the GitHub REST API</span>
       {core && (
         <span className={tone}>
