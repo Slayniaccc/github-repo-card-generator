@@ -1,6 +1,7 @@
 import { Copy, DownloadSimple, X } from '@phosphor-icons/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useToast } from '../../components/Toaster';
+import { embedMarkdown, embedOrigin, embedUrl } from '../../lib/card/embed';
 import { canCopyImages, canvasMeasure, canvasToBlob, drawLayout, fontsReady, loadImage } from '../../lib/card/canvas';
 import { DEFAULT_CARD_OPTIONS, readCardOptions, saveCardOptions, type CardOptions } from '../../lib/card/options';
 import { formatDate } from '../../lib/format';
@@ -137,6 +138,31 @@ export function CardStudio({ subject, user, result, onClose }: CardStudioProps) 
   }
 
   const isRepo = subject?.kind === 'repo';
+  const origin = embedOrigin();
+  const embed =
+    origin && subject && layout
+      ? embedMarkdown(
+          embedUrl(
+            origin,
+            user.login,
+            isRepo ? { kind: 'repo', name: subject.repo.name } : { kind: 'profile' },
+            options,
+          ),
+          isRepo ? `Scouted card for ${user.login}/${subject.repo.name}` : `Scouted card for ${user.login}`,
+          `${origin}/?user=${encodeURIComponent(user.login)}`,
+        )
+      : null;
+
+  async function copyEmbed() {
+    if (!embed) return;
+    try {
+      await navigator.clipboard.writeText(embed);
+      toast('Embed code copied');
+    } catch {
+      toast('Your browser blocked copying. Select the text and copy it.', 'error');
+    }
+  }
+
   const title = isRepo ? `Card for ${subject.repo.name}` : 'Player card';
 
   return (
@@ -209,6 +235,35 @@ export function CardStudio({ subject, user, result, onClose }: CardStudioProps) 
             )}
           </fieldset>
         </div>
+      </div>
+      <div className="border-t border-line px-5 py-4">
+        <h3 className="text-sm font-medium text-heading" id="embed-title">
+          Embed in a README
+        </h3>
+        {embed ? (
+          <>
+            <p className="mt-1 text-sm text-muted">
+              A live SVG that re-rates every few hours, so it keeps up as your repos change.
+            </p>
+            <div className="mt-2 flex gap-2">
+              <input
+                aria-labelledby="embed-title"
+                className="field min-w-0 flex-1 font-mono text-xs"
+                onFocus={(event) => event.target.select()}
+                readOnly
+                value={embed}
+              />
+              <button className="button button-secondary" onClick={() => void copyEmbed()} type="button">
+                <Copy size={18} /> Copy
+              </button>
+            </div>
+          </>
+        ) : (
+          <p className="mt-1 text-sm text-muted">
+            Live embeds need the card function, which runs on Vercel. See “Embeds” in the README to set it up, then
+            build with VITE_EMBED_ORIGIN set to its address.
+          </p>
+        )}
       </div>
       <div className="flex flex-wrap justify-end gap-2 border-t border-line px-5 py-3">
         <button className="button button-secondary mr-auto" onClick={() => update(DEFAULT_CARD_OPTIONS)} type="button">
