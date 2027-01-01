@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeRepo } from '../test/fixtures';
 import { analyzeRepos } from './format';
-import { countHidden, DEFAULT_REPO_FILTER, filterRepos, parseStoredRepoFilter } from './repos';
+import { countHidden, DEFAULT_REPO_FILTER, filterRepos, matchesQuery, parseStoredRepoFilter } from './repos';
 
 const source = makeRepo({ id: 1, name: 'source' });
 const fork = makeRepo({ id: 2, name: 'fork', fork: true });
@@ -72,5 +72,21 @@ describe('parseStoredRepoFilter', () => {
       includeForks: true,
       includeArchived: DEFAULT_REPO_FILTER.includeArchived,
     });
+  });
+});
+
+describe('matchesQuery', () => {
+  const repo = makeRepo({
+    name: 'tickmap-service',
+    description: 'Live odds over WebSockets',
+    topics: ['spring-boot'],
+    language: 'Java',
+  });
+
+  it('matches every word across name, description, topics and language', () => {
+    expect(matchesQuery(repo, 'TICK websockets')).toBe(true);
+    expect(matchesQuery(repo, 'spring java')).toBe(true);
+    expect(matchesQuery(repo, 'tick python')).toBe(false);
+    expect(matchesQuery(repo, '   ')).toBe(true);
   });
 });

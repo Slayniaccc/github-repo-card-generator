@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
-import { fetchSuggestions } from '../lib/github';
+import { fetchSuggestions, SUGGESTION_MIN_LENGTH } from '../lib/github';
 
 export function useSuggestions(username: string): string[] {
   const [suggestions, setSuggestions] = useState<string[]>([]);
 
   useEffect(() => {
-    if (username.trim().length < 2) {
+    if (username.trim().length < SUGGESTION_MIN_LENGTH) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- clears stale suggestions when the input gets too short
       setSuggestions([]);
       return;
@@ -20,7 +20,7 @@ export function useSuggestions(username: string): string[] {
             console.error('Suggestion lookup failed:', reason);
           }
         });
-    }, 300);
+    }, 400);
     return () => {
       window.clearTimeout(timer);
       controller.abort();

@@ -36,3 +36,13 @@ export function parseStoredRepoFilter(value: unknown): RepoFilter {
       typeof record.includeArchived === 'boolean' ? record.includeArchived : DEFAULT_REPO_FILTER.includeArchived,
   };
 }
+
+/** Case-insensitive match on name, description and topics. Every word has to appear somewhere. */
+export function matchesQuery(repo: GitHubRepo, query: string): boolean {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const haystack = [repo.name, repo.description ?? '', ...(repo.topics ?? []), repo.language ?? '']
+    .join(' ')
+    .toLowerCase();
+  return words.every((word) => haystack.includes(word));
+}

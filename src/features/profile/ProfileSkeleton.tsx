@@ -1,9 +1,15 @@
 export function ProfileSkeleton() {
   return (
-    <div className="card mb-6 animate-pulse p-8" aria-live="polite" aria-label="Loading profile">
-      <div className="mx-auto mb-5 size-28 rounded-full bg-soft" />
-      <div className="mx-auto mb-3 h-6 w-48 rounded bg-soft" />
-      <div className="mx-auto h-4 w-72 max-w-full rounded bg-soft" />
+    <div aria-label="Loading profile" aria-live="polite" className="profile-layout">
+      <div className="grid content-start gap-4">
+        <div className="skeleton h-[440px] rounded-[18px]" />
+        <div className="skeleton h-5 w-40 rounded" />
+        <div className="skeleton h-4 w-56 rounded" />
+      </div>
+      <div className="grid content-start gap-4">
+        <div className="skeleton h-9 w-full max-w-xl rounded-lg" />
+        <div className="skeleton h-72 rounded-[14px]" />
+      </div>
     </div>
   );
 }

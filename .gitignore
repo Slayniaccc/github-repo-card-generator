@@ -8,3 +8,5 @@ logs/
 unslop/
 unslop-story/
 Screenshot*.png
+.vercel/
+extension/dist/

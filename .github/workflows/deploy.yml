@@ -23,6 +23,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          # Where the card function runs, for Card Studio's embed code. Empty is fine.
+          VITE_EMBED_ORIGIN: ${{ vars.VITE_EMBED_ORIGIN }}
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

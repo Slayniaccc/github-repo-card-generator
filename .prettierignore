@@ -1,3 +1,5 @@
 package-lock.json
 *.md
 .claude/
+.vercel
+extension/dist

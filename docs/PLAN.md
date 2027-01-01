@@ -26,6 +26,31 @@ Working rules for every phase:
 - Update the README features list in the same PR as the feature.
 - Phases 4 and 6 do not depend on 1–3, so they can be picked up whenever you want a change of pace.
 
+## Scouted: what changed from this plan
+
+The Scouted branch (31 December 2026) covers most of Phases 2–7 in one pull request instead of one per phase, and adds features this plan didn't have. Where this section and a phase below disagree, this section is right.
+
+**Added beyond the plan:** repo ratings with six attributes and an overall score, the player card, job ad matching, the evidence page, the fix plan with one-click pull requests, rating history, the security check (osv.dev) and the Chrome extension.
+
+**Decided differently:**
+
+| Plan | Scouted |
+| --- | --- |
+| Phosphor icons, system fonts, GitHub-like look | iconoir icons, Barlow and Barlow Condensed, its own colour tokens |
+| Card themes, accent colour and stat picker (2.2) | Four kits (`pitch`, `floodlight`, `paper`, `away`) with show/hide options |
+| `/api/repo-card` (7.6) | `/api/card?user=&repo=` |
+| `400` for bad card parameters (7.4) | A `200` error card, or the default kit |
+| Token with no permissions (4.2) | Still enough for reading. One-click fixes also need Contents and Pull requests write access: limit that token to the repos being fixed and give it a short expiry |
+
+**Dependencies added:** `iconoir-react`, `@fontsource/barlow`, `@fontsource/barlow-condensed`, `idb-keyval`; for development `esbuild`, `@types/chrome`, `fake-indexeddb`. `@phosphor-icons/react` is gone.
+
+**Still open from the phases below:**
+
+- `?card=` deep link to a repo's card (3.4)
+- Generated Linguist colour map (3.3)
+- Search and Compare countdown while rate limited (4.5)
+- Account age (5.3) and topic chips in the repo list (5.4)
+
 ## Phase 0: Foundations
 
 Set up tests, linting and CI before any features, so every later phase lands with a safety net. The repo has no `.github/` folder and no tests yet; `package-lock.json` is already committed, so `npm ci` will work in CI.

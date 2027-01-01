@@ -27,7 +27,11 @@ export function useActivity() {
       setVisible(false);
       return;
     }
+    await open(username);
+  }
 
+  /** Shows the activity and loads it once per user. */
+  async function open(username: string) {
     setVisible(true);
     if (activity?.username === username && (activity.events || activity.error)) return;
 
@@ -49,5 +53,5 @@ export function useActivity() {
     }
   }
 
-  return { activity, visible, toggle, reset };
+  return { activity, visible, toggle, open, reset };
 }

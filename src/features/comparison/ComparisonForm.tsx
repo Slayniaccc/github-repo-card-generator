@@ -1,6 +1,9 @@
-import { ArrowsLeftRight, SpinnerGap } from '@phosphor-icons/react';
+import { DataTransferBoth, Link } from 'iconoir-react';
+import { Spinner } from '../../components/Spinner';
 import type { FormEvent } from 'react';
 import { ErrorMessage } from '../../components/ErrorMessage';
+import { useToast } from '../../components/Toaster';
+import { compareUrl } from '../../lib/compareUrl';
 import { ProfileComparison } from './ProfileComparison';
 import type { ComparisonBundle } from '../../types';
 
@@ -14,6 +17,17 @@ interface ComparisonFormProps {
 }
 
 export function ComparisonForm({ names, onNamesChange, onSubmit, error, loading, profiles }: ComparisonFormProps) {
+  const toast = useToast();
+
+  async function copyLink(logins: [string, string]) {
+    try {
+      await navigator.clipboard.writeText(compareUrl(logins));
+      toast('Comparison link copied');
+    } catch {
+      toast('Your browser blocked copying. The address bar has the same link.', 'error');
+    }
+  }
+
   return (
     <section className="mb-6" aria-label="Compare profiles">
       <form className="flex flex-wrap items-center justify-center gap-3" onSubmit={onSubmit}>
@@ -23,7 +37,7 @@ export function ComparisonForm({ names, onNamesChange, onSubmit, error, loading,
 
           return (
             <div
-              className="min-w-44 flex-1 rounded-full border-2 border-line bg-surface px-4 transition focus-within:border-accent sm:max-w-xs"
+              className="min-w-44 flex-1 rounded-lg border border-line-strong bg-surface px-3 transition-colors focus-within:border-accent sm:max-w-xs"
               key={inputId}
             >
               <label className="sr-only" htmlFor={inputId}>
@@ -45,7 +59,7 @@ export function ComparisonForm({ names, onNamesChange, onSubmit, error, loading,
           );
         })}
         <button className="button button-primary" disabled={loading} type="submit">
-          {loading ? <SpinnerGap className="animate-spin" size={18} /> : <ArrowsLeftRight size={18} />}
+          {loading ? <Spinner /> : <DataTransferBoth />}
           Compare
         </button>
       </form>
@@ -56,7 +70,20 @@ export function ComparisonForm({ names, onNamesChange, onSubmit, error, loading,
         </div>
       )}
       {loading && <div className="mt-4 text-center text-sm text-muted">Loading comparison...</div>}
-      {profiles && <ProfileComparison profiles={profiles} />}
+      {profiles && (
+        <>
+          <div className="mt-4 text-center">
+            <button
+              className="button button-secondary"
+              onClick={() => void copyLink([profiles[0].user.login, profiles[1].user.login])}
+              type="button"
+            >
+              <Link /> Copy comparison link
+            </button>
+          </div>
+          <ProfileComparison profiles={profiles} />
+        </>
+      )}
     </section>
   );
 }
